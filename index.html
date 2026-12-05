@@ -43,10 +43,12 @@
   (function () {
     'use strict';
     var API = 'https://script.google.com/macros/s/AKfycbzPN_Y4xXYOAl4KLBbpoCOPXraZ46GHORv3zS5hN_WOdYDTiMFgovIuB8wo_9fXkSQ-0w/exec';
+    var FALLBACK = './app.html';
     var boot = document.getElementById('boot');
     var errEl = document.getElementById('bootErr');
     var retryBtn = document.getElementById('bootRetry');
     var finished = false;
+    var timer = null;
 
     function fail(msg) {
       if (finished) return;
@@ -55,11 +57,32 @@
       retryBtn.focus();
     }
 
+    function render(html) {
+      if (!/<html[\s>]/i.test(html)) throw new Error('Respons bukan halaman.');
+      finished = true;
+      if (timer) clearTimeout(timer);
+      document.open();
+      document.write(html);
+      document.close();
+    }
+
+    // Salinan statis terakhir: dipakai kalau Apps Script belum punya endpoint
+    // `frontend` (mis. saat kode belum di-deploy). Link tetap jalan.
+    function loadFallback() {
+      return fetch(FALLBACK + '?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(render);
+    }
+
     function load() {
       finished = false;
       boot.classList.remove('error');
+      if (timer) clearTimeout(timer);
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
+      timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
 
       fetch(API + '?v=' + Date.now(), {
         method: 'POST',
@@ -70,16 +93,15 @@
       }).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.text();
-      }).then(function (html) {
-        if (!/<html[\s>]/i.test(html)) throw new Error('Respons bukan halaman.');
-        finished = true;
-        if (timer) clearTimeout(timer);
-        document.open();
-        document.write(html);
-        document.close();
-      }).catch(function (err) {
-        if (timer) clearTimeout(timer);
-        fail(err && err.message ? 'Katalog tidak bisa dimuat: ' + err.message : '');
+      }).then(function (text) {
+        // Apps Script versi lama membalas JSON {ok:false} alih-alih halaman.
+        if (!/<html[\s>]/i.test(text)) throw new Error('frontend belum aktif');
+        render(text);
+      }).catch(function () {
+        return loadFallback().catch(function (err) {
+          if (timer) clearTimeout(timer);
+          fail(err && err.message ? 'Katalog tidak bisa dimuat: ' + err.message : '');
+        });
       });
     }
 
