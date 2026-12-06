@@ -477,6 +477,13 @@
   button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{
     outline:2px solid var(--focus);outline-offset:2px;
   }
+  /* Fokus di dalam dialog detail pakai warna lembut, bukan ring oranye tebal. */
+  dialog.pd :focus-visible,dialog.pd-info :focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+  .pd-hero:focus-visible{outline-offset:-3px}
+  dialog.pd:focus-visible{outline:none}
+  /* Info internal terbuka di atas detail: sembunyikan tombol tutup detail agar tidak bertumpuk. */
+  body:has(dialog.pd-info[open]) .pd-close{visibility:hidden}
+  
   thead th:focus-visible{outline-offset:-2px}
 
 
@@ -670,6 +677,174 @@
   }
 
   /* ===================================================================
+     Detail produk — tampilan tim & customer
+     =================================================================== */
+
+  dialog.pd{
+    --pd-soft:#f4f6f9; --pd-hero:#e9ecf1; --pd-mono:rgba(16,24,40,.18); --pd-btn:#fff;
+    width:min(430px,calc(100vw - 32px));padding:0;border:0;border-radius:16px;
+    background:var(--card);color:var(--ink);overflow:hidden;
+    max-height:calc(100dvh - 48px);
+    box-shadow:0 30px 80px rgba(16,24,40,.3);
+  }
+  html[data-tema="v1"] dialog.pd{
+    --pd-soft:#0C1015; --pd-hero:#0C1015; --pd-mono:rgba(255,255,255,.2); --pd-btn:#1E242D;
+    border:1px solid var(--line);
+  }
+  dialog.pd[open]{display:flex;flex-direction:column}
+  dialog.pd::backdrop{background:rgba(16,24,40,.55)}
+  html[data-tema="v1"] dialog.pd::backdrop{background:rgba(3,5,8,.7)}
+  .pd-media{position:relative;flex:none;background:var(--pd-hero)}
+  .pd-hero{
+    position:relative;display:block;width:100%;aspect-ratio:4/3;border:0;padding:0;
+    background:var(--pd-hero);overflow:hidden;
+  }
+  .pd-hero.no-media{aspect-ratio:16/7;cursor:default;background:var(--pd-soft)}
+  .pd-hero.no-media .pd-monogram{font-size:44px}
+  .pd-hero-inner{position:absolute;inset:0;display:grid;place-items:center}
+  .pd-hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .pd-monogram{
+    font-size:62px;font-weight:700;letter-spacing:.04em;line-height:1;
+    color:var(--pd-mono);text-transform:uppercase;
+  }
+  .pd-play{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(16,24,40,.62);color:#fff;backdrop-filter:blur(4px);
+  }
+  .pd-play svg{width:22px;height:22px;margin-left:3px}
+  .pd-count{
+    position:absolute;left:12px;bottom:12px;font-size:12px;font-weight:600;
+    padding:3px 9px;border-radius:20px;background:rgba(16,24,40,.62);color:#fff;
+    font-variant-numeric:tabular-nums;
+  }
+  .pd-close{
+    position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;
+    border:0;display:grid;place-items:center;background:rgba(255,255,255,.9);
+    color:#101828;box-shadow:0 2px 8px rgba(16,24,40,.18);
+  }
+  .pd-close svg{width:16px;height:16px}
+  .pd-close:hover{background:#fff}
+
+  .pd-thumbs{
+    display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;
+    background:var(--card);
+  }
+  .pd-thumbs::-webkit-scrollbar{display:none}
+  .pd-thumbs:empty{display:none}
+  .pd-thumb{
+    flex:none;width:46px;height:38px;border-radius:6px;overflow:hidden;padding:0;
+    border:1.5px solid transparent;background:var(--pd-hero);
+  }
+  .pd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pd-thumb[aria-current="true"]{border-color:var(--ink)}
+  .pd-thumb-play{display:grid;place-items:center;color:var(--muted);background:var(--pd-hero)}
+  .pd-thumb-play svg{width:15px;height:15px}
+
+  .pd-body{padding:16px 18px 18px;overflow:auto;min-height:0}
+  .pd-eyebrow{
+    font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;margin-bottom:5px;
+  }
+  .pd-body h2{font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.02em;overflow-wrap:anywhere}
+  .pd-size{margin-top:5px;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .pd-size:empty{display:none}
+
+  .pd-price{
+    margin-top:16px;padding:13px 14px;border-radius:12px;
+    background:var(--pd-soft);border:1px solid var(--line-soft);
+  }
+  .pd-price-label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .pd-price-row{display:flex;align-items:center;gap:10px;margin-top:3px;min-height:30px}
+  .pd-price-row b{
+    font-size:20px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+    color:var(--ink);transition:filter .12s ease,opacity .12s ease;
+  }
+  .pd-price-row b.hidden{
+    color:var(--muted);letter-spacing:.16em;opacity:.85;user-select:none;
+  }
+  .pd-eye{
+    margin-left:auto;flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);
+    background:var(--pd-btn);color:var(--ink-2);display:grid;place-items:center;
+  }
+  .pd-eye:hover{background:#f0f2f5;color:var(--ink)}
+  html[data-tema="v1"] .pd-eye:hover{background:#2A323C;color:var(--ink)}
+  .pd-eye svg{width:17px;height:17px}
+  .pd-eye .eye-off{display:none}
+  .pd-eye[aria-pressed="true"] .eye-on{display:none}
+  .pd-eye[aria-pressed="true"] .eye-off{display:block}
+  .pd-price-hint{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+
+  .pd-actions{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .pd-more{
+    display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;
+    border-radius:9px;border:1px solid var(--line);background:var(--pd-btn);color:var(--ink-2);
+    font-size:13px;font-weight:600;
+  }
+  .pd-more svg{width:16px;height:16px;color:var(--muted)}
+  .pd-more:hover{background:#f4f6f9;border-color:#c9cfd8;color:var(--ink)}
+  html[data-tema="v1"] .pd-more:hover{background:#2A323C;border-color:rgba(255,255,255,.24);color:var(--ink)}
+  .pd-view-media{
+    height:38px;padding:0 14px;border-radius:9px;border:0;background:var(--pd-soft);
+    color:var(--ink-2);font-size:13px;font-weight:600;
+  }
+  .pd-view-media:hover{background:#e5e9ef}
+  html[data-tema="v1"] .pd-view-media:hover{background:#222932}
+
+  /* info internal */
+  dialog.pd-info{
+    width:min(400px,calc(100vw - 32px));padding:0;border:0;border-radius:14px;
+    background:var(--card);color:var(--ink);overflow:hidden;
+    box-shadow:0 30px 80px rgba(16,24,40,.3);
+  }
+  html[data-tema="v1"] dialog.pd-info{border:1px solid var(--line)}
+  dialog.pd-info[open]{display:flex;flex-direction:column}
+  dialog.pd-info::backdrop{background:rgba(16,24,40,.4)}
+  html[data-tema="v1"] dialog.pd-info::backdrop{background:rgba(3,5,8,.6)}
+  .pd-info-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    padding:15px 16px;border-bottom:1px solid var(--line-soft);
+  }
+  .pd-info-head h2{font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+  .pd-info-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .pd-info-body{padding:6px 16px 8px;overflow:auto;min-height:0}
+  .pd-info-row{padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .pd-info-row:last-child{border-bottom:0}
+  .pd-info-row dt{
+    font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;
+  }
+  .pd-info-row dd{margin-top:3px;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .pd-info-row dd.num{font-weight:600}
+  .pd-info-row dd.neg{color:var(--red)}
+  .pd-info-row dd.pd-info-empty{color:var(--muted);font-weight:400;font-style:italic;text-align:left}
+  .pd-info-margin{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:6px}
+  .pd-info-foot{
+    padding:11px 16px calc(11px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line-soft);display:flex;justify-content:flex-end;
+  }
+  .pd-info-foot .btn{height:34px;padding:0 14px}
+
+  /* di ponsel: lembar bawah, bukan kartu tengah */
+  @media (max-width:640px){
+    dialog.pd{
+      width:100vw;max-width:100vw;border-radius:16px 16px 0 0;margin:auto auto 0;
+      max-height:calc(100dvh - 24px);
+    }
+    .pd-hero{aspect-ratio:5/4;max-height:44vh}
+    .pd-hero.no-media{aspect-ratio:16/6;max-height:20vh}
+    .pd-close{top:10px;right:10px;width:38px;height:38px}
+    .pd-body{padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+    .pd-body h2{font-size:18px}
+    .pd-price-row b{font-size:19px}
+    .pd-eye{width:40px;height:40px}
+    .pd-more,.pd-view-media{height:42px;flex:1;justify-content:center}
+    .pd-more svg{width:18px;height:18px}
+    dialog.pd-info{width:100vw;max-width:100vw;border-radius:16px 16px 0 0;margin:auto auto 0}
+    .pd-info-row dd{font-size:15px}
+  }
+
+  /* ===================================================================
      TEMA — versi 0 (tabel, bawaan) dan versi 1 (Dinding Judul)
      =================================================================== */
 
@@ -828,6 +1003,20 @@
   .tile .meta .delta{display:block;font-size:11px;color:var(--green);margin-top:2px;font-variant-numeric:tabular-nums}
   .tile .meta .delta.neg{color:var(--red)}
   .tile .meta .delta.zero{color:var(--muted)}
+
+  /* Kartu tim: nama + ukuran satu baris teks, satu tipografi. */
+  .tile-team .meta{padding:10px 11px 11px}
+  .tile .meta .team-line{
+    display:block;
+    font-size:12.5px;font-weight:600;line-height:1.35;letter-spacing:-.005em;
+    white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+  }
+  .tile .meta .team-name{display:inline;white-space:normal;overflow-wrap:anywhere}
+  .tile .meta .team-size{
+    display:inline;font-size:12.5px;font-weight:600;letter-spacing:-.005em;
+    color:inherit;opacity:.66;font-variant-numeric:tabular-nums;white-space:nowrap;
+    margin-left:5px;
+  }
   mark{background:rgba(228,87,46,.3);color:inherit}
   html[data-tema="v1"] mark{background:rgba(228,87,46,.34);color:#FFD9CB;border-radius:2px}
 
@@ -1243,6 +1432,68 @@
     <p id="noteText"></p>
   </div>
   <footer class="note-foot">
+    <button type="button" class="btn" data-close>Tutup</button>
+  </footer>
+</dialog>
+
+<!-- ======================= Detail produk — tampilan tim ======================= -->
+<dialog class="pd" id="productView" tabindex="-1" aria-labelledby="pdName">
+  <div class="pd-media">
+    <button type="button" class="pd-hero" id="pdHero" aria-label="Buka media produk">
+      <span class="pd-hero-inner" id="pdHeroInner"></span>
+      <span class="pd-play" id="pdPlay" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.3v11.4a1 1 0 0 0 1.53.85l9-5.7a1 1 0 0 0 0-1.7l-9-5.7a1 1 0 0 0-1.53.85z"/></svg>
+      </span>
+    </button>
+    <span class="pd-count" id="pdCount" hidden></span>
+    <div class="pd-thumbs" id="pdThumbs"></div>
+    <button type="button" class="pd-close" data-close aria-label="Tutup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="pd-body">
+    <p class="pd-eyebrow">Katalog produk</p>
+    <h2 id="pdName">Produk</h2>
+    <p class="pd-size" id="pdSize"></p>
+
+    <div class="pd-price" id="pdPrice">
+      <span class="pd-price-label">Harga jual</span>
+      <div class="pd-price-row">
+        <b id="pdPriceValue">Rp • • • • •</b>
+        <button type="button" class="pd-eye" id="pdEye" aria-pressed="false" aria-label="Tampilkan harga jual">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.2 12S5.6 5.6 12 5.6 21.8 12 21.8 12 18.4 18.4 12 18.4 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3l18 18"/><path d="M10.6 6.1A9.3 9.3 0 0 1 12 6c6.4 0 9.8 6 9.8 6a17 17 0 0 1-3.3 3.9"/><path d="M6.4 7.9A16.8 16.8 0 0 0 2.2 12S5.6 18 12 18a9.5 9.5 0 0 0 4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+          </svg>
+        </button>
+      </div>
+      <span class="pd-price-hint" id="pdHint">Harga disembunyikan</span>
+    </div>
+
+    <div class="pd-actions">
+      <button type="button" class="pd-more" id="pdMore">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+        More
+      </button>
+      <button type="button" class="pd-view-media" id="pdMediaBtn" hidden>Lihat semua media</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Info internal produk (dari tombol More) -->
+<dialog class="pd-info" id="pdInfo" aria-labelledby="pdInfoTitle">
+  <header class="pd-info-head">
+    <div>
+      <h2 id="pdInfoTitle">Informasi internal</h2>
+      <p id="pdInfoProduct"></p>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label="Tutup">×</button>
+  </header>
+  <div class="pd-info-body" id="pdInfoList"></div>
+  <footer class="pd-info-foot">
     <button type="button" class="btn" data-close>Tutup</button>
   </footer>
 </dialog>
@@ -1750,6 +2001,9 @@
     'mediaView', 'mediaTitle', 'mediaProduct', 'mediaStage', 'mediaList',
     'mediaNote', 'mediaOpen', 'mediaShare',
     'noteDialog', 'noteProduct', 'noteText',
+    'productView', 'pdHero', 'pdHeroInner', 'pdPlay', 'pdCount', 'pdThumbs',
+    'pdName', 'pdSize', 'pdPriceValue', 'pdEye', 'pdHint', 'pdMore', 'pdMediaBtn',
+    'pdInfo', 'pdInfoProduct', 'pdInfoList',
     'toast', 'sourceList'].forEach(function (id) { el[id] = document.getElementById(id); });
 
   /* =====================================================================
@@ -2241,9 +2495,6 @@
     var photo = null;
     for (var i = 0; i < med.length; i++) if (med[i].type === 'photo') { photo = med[i]; break; }
 
-    var cls = p.untung == null ? ' zero' : (p.untung < 0 ? ' neg' : '');
-    var margin = (p.untung != null && p.jual) ? Math.round((p.untung / p.jual) * 100) : null;
-
     var art = '<span class="art' + (photo ? ' has-photo' : '') + '" style="--h:' + hueOf(p.nama) + '">' +
       (photo
         ? '<img src="' + esc(photo.url || photo.large) + '" alt="" loading="lazy">'
@@ -2251,6 +2502,28 @@
       (sz ? '<span class="sz">' + esc(sz.label) + '</span>' : '') +
       (med.length > 1 ? '<span class="mbadge">' + med.length + '</span>' : '') +
       '</span>';
+
+    /* Tim melihat kartu katalog: nama + ukuran satu baris, tanpa angka internal. */
+    if (S.role !== 'owner') {
+      var teamArt = '<span class="art' + (photo ? ' has-photo' : '') + '" style="--h:' + hueOf(p.nama) + '">' +
+        (photo
+          ? '<img src="' + esc(photo.url || photo.large) + '" alt="" loading="lazy">'
+          : '<span class="mono" aria-hidden="true">' + esc(initialsOf(modelOf(p))) + '</span>') +
+        (med.length > 1 ? '<span class="mbadge">' + med.length + '</span>' : '') +
+        '</span>';
+
+      return '<div class="tile tile-team" role="button" tabindex="0" data-wall="' + esc(p.id) + '" aria-label="' + esc(p.nama) + '">' +
+        teamArt +
+        '<span class="meta">' +
+        '<b class="team-line">' +
+        '<span class="team-name">' + mark(modelOf(p)) + '</span>' +
+        (sz ? '<span class="team-size">' + esc(sz.label) + '</span>' : '') +
+        '</b>' +
+        '</span></div>';
+    }
+
+    var cls = p.untung == null ? ' zero' : (p.untung < 0 ? ' neg' : '');
+    var margin = (p.untung != null && p.jual) ? Math.round((p.untung / p.jual) * 100) : null;
 
     var delta = p.untung == null
       ? '—'
@@ -2264,6 +2537,149 @@
       '<span class="price">' + rp(p.jual) + '</span>' +
       '<span class="delta' + cls + '">' + esc(delta) + '</span>' +
       '</span></div>';
+  }
+
+  /* =====================================================================
+     Detail produk — tampilan tim (ditujukan ke customer)
+     ===================================================================== */
+
+  var PD = { product: null, items: [], index: 0, shown: false };
+
+  function pdPlaceholder(p) {
+    return '<span class="pd-monogram" aria-hidden="true">' + esc(initialsOf(modelOf(p))) + '</span>';
+  }
+
+  function pdMediaAt(i) {
+    return PD.items[i] || null;
+  }
+
+  function renderPdHero() {
+    var p = PD.product;
+    if (!p) return;
+    var m = pdMediaAt(PD.index);
+    var html;
+
+    if (!m) {
+      html = pdPlaceholder(p);
+      el.pdPlay.hidden = true;
+    } else if (m.type === 'photo') {
+      html = '<img src="' + esc(m.large || m.url) + '" alt="' + esc(p.nama || '') + '">';
+      el.pdPlay.hidden = true;
+    } else {
+      html = pdPlaceholder(p);
+      el.pdPlay.hidden = false;
+    }
+    el.pdHeroInner.innerHTML = html;
+
+    /* Foto Drive bisa gagal dimuat (izin/offline). Jangan tinggalkan kotak kosong besar. */
+    var img = el.pdHeroInner.querySelector('img');
+    if (img) {
+      img.addEventListener('error', function () {
+        if (!img.parentNode) return;
+        el.pdHeroInner.innerHTML = pdPlaceholder(p);
+        el.pdHero.classList.add('no-media');
+        el.pdHero.classList.remove('has-photo');
+      });
+    }
+
+    el.pdHero.classList.toggle('no-media', !PD.items.length);
+    el.pdHero.classList.toggle('has-photo', !!img);
+    el.pdHero.setAttribute('aria-label', PD.items.length ? 'Buka media produk' : 'Belum ada media');
+    el.pdCount.hidden = PD.items.length < 2;
+    el.pdCount.textContent = (PD.index + 1) + '/' + PD.items.length;
+    el.pdMediaBtn.hidden = PD.items.length === 0;
+  }
+
+  function renderPdThumbs() {
+    if (PD.items.length < 2) { el.pdThumbs.innerHTML = ''; return; }
+    var html = '';
+    PD.items.forEach(function (m, i) {
+      var inner = m.type === 'photo'
+        ? '<img src="' + esc(m.url || m.large) + '" alt="" loading="lazy">'
+        : '<span class="pd-thumb-play">' + PLAY_ICON + '</span>';
+      html += '<button type="button" class="pd-thumb" data-pd-thumb="' + i + '" aria-current="' +
+        (i === PD.index ? 'true' : 'false') + '" aria-label="Media ' + (i + 1) + '">' + inner + '</button>';
+    });
+    el.pdThumbs.innerHTML = html;
+  }
+
+  function setPdIndex(i) {
+    if (!PD.items.length) return;
+    PD.index = i < 0 ? PD.items.length - 1 : (i >= PD.items.length ? 0 : i);
+    renderPdHero();
+    renderPdThumbs();
+  }
+
+  function renderPdPrice() {
+    var p = PD.product;
+    if (!p) return;
+    var val = el.pdPriceValue;
+    if (PD.shown) {
+      val.textContent = rp(p.jual);
+      val.classList.remove('hidden');
+      el.pdHint.textContent = 'Ketuk ikon untuk menyembunyikan';
+    } else {
+      val.textContent = 'Rp · · · · ·';
+      val.classList.add('hidden');
+      el.pdHint.textContent = 'Harga disembunyikan';
+    }
+    el.pdEye.setAttribute('aria-pressed', PD.shown ? 'true' : 'false');
+    el.pdEye.setAttribute('aria-label', PD.shown ? 'Sembunyikan harga jual' : 'Tampilkan harga jual');
+  }
+
+  function openProduct(p) {
+    if (!p) return;
+    PD.product = p;
+    PD.items = mediaList(p);
+    PD.index = 0;
+    PD.shown = false;
+
+    /* Ukuran sudah menempel di nama (nama sering memuat ukuran), jangan diulang. */
+    var nama = String(p.nama || '');
+    var sz = sizeOf(p);
+    var ukuran = String(p.ukuran || '').trim();
+    var dup = ukuran && nama.replace(/\s+/g, ' ').indexOf(ukuran.replace(/\s+/g, ' ')) >= 0;
+    var namaPunyaUkuran = sz && nama.replace(/\s+/g, '').indexOf(sz.label.replace('×', 'x')) >= 0;
+
+    el.pdName.textContent = nama;
+    el.pdSize.textContent = (dup || namaPunyaUkuran) ? '' : ukuran;
+    el.pdSize.hidden = !el.pdSize.textContent;
+    el.pdInfoProduct.textContent = nama;
+
+    renderPdHero();
+    renderPdThumbs();
+    renderPdPrice();
+
+    if (!el.productView.open) el.productView.showModal();
+    el.productView.scrollTop = 0;
+    if (el.productView.focus) el.productView.focus();
+  }
+
+  function openPdInfo(p) {
+    if (!p) return;
+    var cls = p.untung == null ? '' : (p.untung < 0 ? ' neg' : '');
+    var margin = (p.untung != null && p.jual) ? Math.round((p.untung / p.jual) * 100) : null;
+
+    var rows = [
+      { label: 'HPP', value: rp(p.hpp), num: true },
+      {
+        label: 'Keuntungan',
+        value: rp(p.untung) + (margin != null ? '<span class="pd-info-margin">' + margin + '%</span>' : ''),
+        num: true,
+        html: true
+      },
+      { label: 'Sumber', value: p.sumber || 'Belum diisi' },
+      { label: 'Catatan', value: p.catatan || 'Belum ada catatan' }
+    ];
+
+    el.pdInfoList.innerHTML = rows.map(function (r) {
+      var empty = r.value === 'Belum diisi' || r.value === 'Belum ada catatan';
+      return '<dl class="pd-info-row"><dt>' + esc(r.label) + '</dt>' +
+        '<dd class="' + (r.num ? 'num' : '') + cls + (empty ? ' pd-info-empty' : '') + '">' +
+        (r.html ? r.value : esc(r.value)) + '</dd></dl>';
+    }).join('');
+
+    if (!el.pdInfo.open) el.pdInfo.showModal();
   }
 
   function renderWall() {
@@ -2996,7 +3412,10 @@
     var reset = e.target.closest('[data-wall-reset]');
     if (reset) { resetFilters(); return; }
     var tile = e.target.closest('[data-wall]');
-    if (tile) openEditor(findProduct(tile.getAttribute('data-wall')));
+    if (!tile) return;
+    var p = findProduct(tile.getAttribute('data-wall'));
+    if (S.role === 'owner') openEditor(p);
+    else openProduct(p);
   });
 
   el.wallBody.addEventListener('keydown', function (e) {
@@ -3004,7 +3423,40 @@
     var tile = e.target.closest('[data-wall]');
     if (!tile) return;
     e.preventDefault();
-    openEditor(findProduct(tile.getAttribute('data-wall')));
+    var p = findProduct(tile.getAttribute('data-wall'));
+    if (S.role === 'owner') openEditor(p);
+    else openProduct(p);
+  });
+
+  /* Detail tim: tombol mata, More, media, thumbnail */
+  el.pdEye.addEventListener('click', function () {
+    PD.shown = !PD.shown;
+    renderPdPrice();
+  });
+
+  el.pdMore.addEventListener('click', function () {
+    openPdInfo(PD.product);
+  });
+
+  el.pdMediaBtn.addEventListener('click', function () {
+    if (!PD.product) return;
+    openMediaView(PD.product, PD.index);
+  });
+
+  el.pdHero.addEventListener('click', function () {
+    if (!PD.product || !PD.items.length) return;
+    openMediaView(PD.product, PD.index);
+  });
+  el.pdThumbs.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pd-thumb]');
+    if (!b) return;
+    setPdIndex(Number(b.getAttribute('data-pd-thumb')));
+  });
+
+  [el.productView, el.pdInfo].forEach(function (d) {
+    d.addEventListener('click', function (e) {
+      if (e.target === d) d.close();
+    });
   });
 
   document.querySelectorAll('thead th[data-sort]').forEach(function (th) {
@@ -3032,7 +3484,11 @@
       return;
     }
     var tr = e.target.closest('tr[data-id]');
-    if (tr) openEditor(findProduct(tr.getAttribute('data-id')));
+    if (tr) {
+      var prod = findProduct(tr.getAttribute('data-id'));
+      if (S.role === 'owner') openEditor(prod);
+      else openProduct(prod);
+    }
   });
 
   el.rows.addEventListener('keydown', function (e) {
@@ -3041,7 +3497,9 @@
     var tr = e.target.closest('tr[data-id]');
     if (!tr) return;
     e.preventDefault();
-    openEditor(findProduct(tr.getAttribute('data-id')));
+    var prod = findProduct(tr.getAttribute('data-id'));
+    if (S.role === 'owner') openEditor(prod);
+    else openProduct(prod);
   });
 
   document.querySelectorAll('[data-close]').forEach(function (btn) {
