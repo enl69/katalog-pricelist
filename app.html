@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-tema="v0">
 <head>
   <base target="_top">
   <meta charset="utf-8">
@@ -7,6 +7,10 @@
   <meta name="theme-color" content="#ffffff">
   <title>Katalog Produk</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23101828'/%3E%3Crect x='5' y='9.5' width='14' height='6' rx='1.4' fill='none' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath d='M5 12.5h14' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('katalog.tema.v1');if(t==='v1')document.documentElement.setAttribute('data-tema','v1');}catch(e){}})();</script>
 <style>
   :root{
     --bg:#f7f8fa; --card:#fff; --ink:#101828; --ink-2:#344054; --muted:#5f6c80;
@@ -664,6 +668,243 @@
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001s!important;transition:none!important}
   }
+
+  /* ===================================================================
+     TEMA — versi 0 (tabel, bawaan) dan versi 1 (Dinding Judul)
+     =================================================================== */
+
+  /* ---------------------------------------------- pemilih tema (dialog) */
+  .tema-list{display:grid;gap:9px}
+  .tema-card{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    font-family:inherit;color:var(--ink);cursor:pointer;
+  }
+  .tema-card:hover{border-color:#b9c0cb;background:#fbfcfd}
+  .tema-card[aria-checked="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset;background:#fff}
+  .tema-swatch{
+    flex:none;width:54px;height:40px;border-radius:7px;overflow:hidden;position:relative;
+    display:flex;flex-direction:column;gap:2px;padding:5px;border:1px solid var(--line);
+  }
+  .tema-swatch i{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.35}
+  .tema-swatch i:first-child{opacity:.9;height:5px}
+  .tema-swatch.v0{background:#f7f8fa;color:#101828}
+  .tema-swatch.v1{background:#0E1116;color:#F3F4F6}
+  .tema-swatch.v1 i:nth-child(2){background:#E4572E;opacity:.9}
+  .tema-text{min-width:0;flex:1}
+  .tema-text > b{display:block;font-size:12.5px;font-weight:650}
+  .tema-text > span{display:block;font-size:11px;line-height:1.45;color:var(--muted);margin-top:2px}
+  .tema-tag{
+    display:inline-block;margin-left:6px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 4px;vertical-align:1px;
+    font-weight:600;
+  }
+  .tema-check{margin-left:auto;flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:#fff;font-size:10px}
+  .tema-card[aria-checked="true"] .tema-check{background:var(--ink);border-color:var(--ink)}
+
+  /* ====================================================== TEMA v1: Dinding Judul */
+  html[data-tema="v1"]{
+    --bg:#0E1116; --rail:#12161C; --card:#181D25; --card-2:#1D232C;
+    --ink:#F3F4F6; --ink-2:#D3D8DF; --muted:#8B939E; --faint:#6B7480;
+    --line:rgba(255,255,255,.10); --line-soft:rgba(255,255,255,.055);
+    --green:#8FD3A8; --red:#F08A7C; --focus:#E4572E; --accent:#E4572E;
+  }
+  html[data-tema="v1"] body{
+    font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);
+  }
+  html[data-tema="v1"] ::selection{background:rgba(228,87,46,.35)}
+
+  /* appbar */
+  html[data-tema="v1"] .appbar{background:var(--rail);border-bottom-color:var(--line);height:66px;padding:0 26px}
+  html[data-tema="v1"] .mark{background:var(--accent);color:#fff;border-radius:6px}
+  html[data-tema="v1"] .brand-text b{color:var(--ink);font-weight:700}
+  html[data-tema="v1"] .brand-text span{color:var(--muted);text-transform:uppercase;letter-spacing:.16em;font-size:9px}
+  html[data-tema="v1"] .searchwrap{background:#0A0D11;border-color:var(--line);border-radius:7px;height:36px}
+  html[data-tema="v1"] .searchwrap:focus-within{border-color:rgba(228,87,46,.6);box-shadow:0 0 0 3px rgba(228,87,46,.12)}
+  html[data-tema="v1"] .searchwrap input{color:var(--ink)}
+  html[data-tema="v1"] .searchwrap input::placeholder{color:var(--faint)}
+  html[data-tema="v1"] .searchwrap .search-icon{color:var(--muted)}
+  html[data-tema="v1"] .searchwrap kbd{color:var(--muted);border-color:var(--line);background:transparent}
+  html[data-tema="v1"] .clear{background:#1C222B;color:var(--muted)}
+  html[data-tema="v1"] .clear:hover{background:#252C36;color:var(--ink)}
+  html[data-tema="v1"] .selectwrap select{background:#0A0D11;border-color:var(--line);color:var(--ink-2);border-radius:7px;height:36px}
+  html[data-tema="v1"] .selectwrap select:focus{border-color:rgba(228,87,46,.6);box-shadow:0 0 0 3px rgba(228,87,46,.12)}
+  html[data-tema="v1"] .selectwrap svg{color:var(--muted)}
+  html[data-tema="v1"] .add{background:var(--accent);border-color:var(--accent);color:#fff;border-radius:7px;height:36px}
+  html[data-tema="v1"] .add:hover{background:#F0663D;border-color:#F0663D}
+  html[data-tema="v1"] .owner:hover{background:#1A2027;border-color:var(--line)}
+  html[data-tema="v1"] .owner .ava{background:#222932;color:#C9CED5;border:1px solid var(--line)}
+  html[data-tema="v1"] .owner .role{color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:10px}
+  html[data-tema="v1"] .owner .chev{color:var(--faint)}
+  html[data-tema="v1"] .menu{background:var(--card);border-color:var(--line);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+  html[data-tema="v1"] .menu button,html[data-tema="v1"] .menu a{color:var(--ink-2)}
+  html[data-tema="v1"] .menu button:hover,html[data-tema="v1"] .menu a:hover{background:#222932;color:var(--ink)}
+  html[data-tema="v1"] .menu-head b{color:var(--ink)}
+  html[data-tema="v1"] .menu-head span{color:var(--muted)}
+  html[data-tema="v1"] .menu-sep,html[data-tema="v1"] .menu-head{border-color:var(--line-soft)}
+
+  /* main: tabel disembunyikan, dinding tampil */
+  html[data-tema="v1"] main{padding:0;gap:0;display:block;overflow:auto;scrollbar-width:thin;scrollbar-color:#2C333D transparent}
+  html[data-tema="v1"] main::-webkit-scrollbar{width:10px}
+  html[data-tema="v1"] main::-webkit-scrollbar-thumb{background:#2C333D;border-radius:8px;border:3px solid var(--bg)}
+  html[data-tema="v1"] .resultbar{display:none}
+  html[data-tema="v1"] .card{display:none}
+
+  .wall{padding:14px 0 40px}
+  .wall-empty{padding:80px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .wall-empty b{font-size:14px;font-weight:600}
+  .wall-empty p{font-size:12px;color:var(--muted)}
+  .wall-empty .btn{margin-top:4px}
+  html:not([data-tema="v1"]) .wall{display:none!important}
+  .wall-head{display:flex;align-items:flex-end;gap:16px;padding:0 26px 14px;flex-wrap:wrap}
+  .wall-title{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .wall-head h1{font-size:26px;font-weight:700;letter-spacing:-.028em;line-height:1.05;white-space:nowrap}
+  .wall-count{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .wall-reset{
+    font-family:inherit;font-size:11px;font-weight:600;padding:0;
+    border:0;border-bottom:1px solid rgba(228,87,46,.55);background:transparent;
+    color:#F7B9A6;margin-right:4px;margin-bottom:2px;
+  }
+  .wall-reset:hover{color:#fff;border-color:#fff}
+  .wall-tabs{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .wall-tabs button{
+    font-family:inherit;font-size:11px;padding:5px 10px;border-radius:6px;
+    border:1px solid var(--line);background:transparent;color:var(--muted);white-space:nowrap;
+    font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px;
+  }
+  .wall-tabs button i{font-style:normal;font-size:10px;color:var(--faint)}
+  .wall-tabs button:hover{color:var(--ink);border-color:rgba(255,255,255,.22)}
+  .wall-tabs button[aria-pressed="true"]{background:rgba(228,87,46,.16);border-color:rgba(228,87,46,.5);color:#F7B9A6}
+  .wall-tabs button[aria-pressed="true"] i{color:#F7B9A6}
+  .wall-body{padding:0 26px}
+
+  .wall-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));
+    gap:12px;align-items:start;
+  }
+
+  .tile{
+    display:block;width:100%;text-align:left;padding:0;border:1px solid transparent;
+    border-radius:8px;overflow:hidden;background:var(--card);font-family:inherit;color:inherit;
+    transition:border-color .14s ease,transform .14s ease,background .14s ease;
+  }
+  .tile:hover,.tile:focus-visible{border-color:rgba(228,87,46,.55);background:var(--card-2);transform:translateY(-1px)}
+  .tile:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .tile .art{
+    position:relative;display:block;aspect-ratio:4/3;overflow:hidden;
+    background:
+      radial-gradient(115% 95% at 26% 0%,hsl(var(--h,30) 16% 23%),transparent 66%),
+      linear-gradient(155deg,hsl(var(--h,30) 10% 17%),hsl(calc(var(--h,30) + 24) 9% 12%));
+  }
+  .tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .tile .art::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,transparent 62%,rgba(8,10,14,.32));
+  }
+  .tile .art.has-photo::after{background:linear-gradient(180deg,transparent 58%,rgba(8,10,14,.4))}
+  .tile .mono{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-size:34px;font-weight:600;letter-spacing:.1em;line-height:1;padding-left:.1em;
+    color:rgba(255,255,255,.34);
+  }
+  .tile .sz{
+    position:absolute;top:7px;left:7px;z-index:1;font-size:11px;letter-spacing:.04em;text-transform:uppercase;
+    padding:2px 6px;border-radius:4px;background:rgba(10,13,17,.74);color:#D6DAE0;
+    font-variant-numeric:tabular-nums;backdrop-filter:blur(2px);font-weight:500;
+  }
+  .tile .mbadge{
+    position:absolute;top:7px;right:7px;z-index:1;min-width:15px;height:15px;padding:0 4px;border-radius:8px;
+    background:rgba(228,87,46,.9);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;
+  }
+  .tile .meta{display:block;padding:9px 10px 10px}
+  .tile .meta b{
+    display:block;font-size:12.5px;font-weight:600;letter-spacing:-.005em;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tile .meta .size{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;
+    line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+  .tile .meta .price{display:block;font-size:13px;font-weight:650;margin-top:7px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .tile .meta .delta{display:block;font-size:11px;color:var(--green);margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .meta .delta.neg{color:var(--red)}
+  .tile .meta .delta.zero{color:var(--muted)}
+  mark{background:rgba(228,87,46,.3);color:inherit}
+  html[data-tema="v1"] mark{background:rgba(228,87,46,.34);color:#FFD9CB;border-radius:2px}
+
+  /* dialog di tema gelap */
+  html[data-tema="v1"] dialog::backdrop{background:rgba(3,5,8,.72)}
+  html[data-tema="v1"] dialog.sheet,html[data-tema="v1"] dialog.confirm,
+  html[data-tema="v1"] .note-dialog{background:var(--card);color:var(--ink);box-shadow:0 28px 70px rgba(0,0,0,.6);border:1px solid var(--line)}
+  html[data-tema="v1"] .sheet-head,html[data-tema="v1"] .sheet-foot,
+  html[data-tema="v1"] .confirm-foot,html[data-tema="v1"] .note-foot{border-color:var(--line);background:var(--card)}
+  html[data-tema="v1"] .note-head{border-color:var(--line-soft)}
+  html[data-tema="v1"] .icon-btn{background:#232A34;color:var(--ink-2)}
+  html[data-tema="v1"] .icon-btn:hover{background:#2C343F;color:var(--ink)}
+  html[data-tema="v1"] .btn{background:#1E242D;border-color:rgba(255,255,255,.14);color:var(--ink-2)}
+  html[data-tema="v1"] .btn:hover{background:#262E38}
+  html[data-tema="v1"] .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  html[data-tema="v1"] .btn.primary:hover{background:#F0663D;border-color:#F0663D}
+  html[data-tema="v1"] .field > span,html[data-tema="v1"] .setting h3{color:var(--ink-2)}
+  html[data-tema="v1"] .field input,html[data-tema="v1"] .field textarea,
+  html[data-tema="v1"] .copy-row input,html[data-tema="v1"] .link-add input,
+  html[data-tema="v1"] .gate-field input{
+    background:#0C1015;border-color:rgba(255,255,255,.14);color:var(--ink);
+  }
+  html[data-tema="v1"] .field input:focus,html[data-tema="v1"] .field textarea:focus,
+  html[data-tema="v1"] .copy-row input:focus,html[data-tema="v1"] .link-add input:focus,
+  html[data-tema="v1"] .gate-field input:focus{border-color:rgba(228,87,46,.65);box-shadow:0 0 0 3px rgba(228,87,46,.14)}
+  html[data-tema="v1"] .copy-row input{background:#0C1015;color:var(--ink-2)}
+  html[data-tema="v1"] .profit-field{background:#0C1015;border-color:var(--line-soft)}
+  html[data-tema="v1"] .setting,html[data-tema="v1"] .media-link{border-color:var(--line-soft)}
+  html[data-tema="v1"] .setting p,html[data-tema="v1"] .gate-lead,html[data-tema="v1"] .hint{color:var(--muted)}
+  html[data-tema="v1"] .textlink{color:var(--ink)}
+  html[data-tema="v1"] .media-tile{border-color:var(--line);background:#0C1015}
+  html[data-tema="v1"] .media-add{background:#0C1015;border-color:rgba(255,255,255,.18);color:var(--muted)}
+  html[data-tema="v1"] .media-add:hover{background:#171D25;border-color:rgba(255,255,255,.3)}
+  html[data-tema="v1"] .media-link{background:#0C1015}
+  html[data-tema="v1"] .media-link-ic{background:#232A34;color:var(--ink-2)}
+  html[data-tema="v1"] .media-link .media-del{background:#232A34;color:var(--ink-2)}
+  html[data-tema="v1"] .gate{background:var(--bg)}
+  html[data-tema="v1"] .gate-card{background:var(--card);border-color:var(--line);box-shadow:0 28px 70px rgba(0,0,0,.5)}
+  html[data-tema="v1"] .gate-brand b{color:var(--ink)}
+  html[data-tema="v1"] .spinner{border-color:rgba(255,255,255,.2);border-top-color:var(--accent)}
+  html[data-tema="v1"] .toast{background:#232A34;color:var(--ink)}
+  html[data-tema="v1"] .tema-card{background:#0C1015;border-color:var(--line)}
+  html[data-tema="v1"] .tema-card:hover{background:#171D25;border-color:rgba(255,255,255,.22)}
+  html[data-tema="v1"] .tema-card[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  html[data-tema="v1"] .tema-card[aria-checked="true"] .tema-check{background:var(--accent);border-color:var(--accent)}
+  html[data-tema="v1"] .tema-text > span{color:var(--muted)}
+  html[data-tema="v1"] .tema-tag{color:var(--muted);border-color:var(--line)}
+  html[data-tema="v1"] .tema-check{border-color:rgba(255,255,255,.2)}
+  html[data-tema="v1"] .tema-swatch.v0{border-color:rgba(255,255,255,.12)}
+
+  /* dinding: ponsel & tablet */
+  @media (max-width:900px){
+    html[data-tema="v1"] .appbar{height:auto;padding:9px 11px 10px}
+    html[data-tema="v1"] .searchwrap{height:44px}
+    html[data-tema="v1"] .selectwrap select{height:44px}
+    html[data-tema="v1"] .add{height:44px}
+    html[data-tema="v1"] .owner{height:44px}
+    html[data-tema="v1"] main{padding:0}
+    html[data-tema="v1"] .resultbar{display:none}
+    .wall{padding:14px 0 28px}
+    .wall-head{padding:0 12px 10px;gap:8px;align-items:baseline}
+    .wall-head h1{font-size:20px}
+    .wall-count{font-size:11px}
+    .wall-reset{margin-left:auto;margin-right:0}
+    .wall-tabs{margin-left:0;width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+    .wall-tabs::-webkit-scrollbar{display:none}
+    .wall-tabs button{font-size:11px;padding:6px 10px}
+    .wall-body{padding:0 12px}
+    .wall-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px}
+    .tile .meta b{font-size:12px}
+    .tile .meta .price{font-size:12px}
+  }
+  @media (max-width:480px){
+    .wall-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+    .tile .meta{padding:7px 8px 8px}
+    .wall-title{flex-wrap:wrap;gap:3px 8px}
+  }
 </style>
   <script>window.KATALOG_API = "https://script.google.com/macros/s/AKfycbzPN_Y4xXYOAl4KLBbpoCOPXraZ46GHORv3zS5hN_WOdYDTiMFgovIuB8wo_9fXkSQ-0w/exec";</script>
 </head>
@@ -743,7 +984,7 @@
       <span class="hint" id="hint" hidden>Geser tabel →</span>
     </div>
 
-    <div class="card">
+    <div class="card" id="card">
       <div class="tscroll" id="scroll">
         <table id="table">
           <colgroup>
@@ -765,6 +1006,18 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
+    </div>
+
+    <div class="wall" id="wall" hidden>
+      <div class="wall-head">
+        <div class="wall-title">
+          <h1 id="wallTitle">Katalog</h1>
+          <span class="wall-count" id="wallCount"></span>
+        </div>
+        <button type="button" class="wall-reset" id="wallReset" hidden>Hapus filter</button>
+        <div class="wall-tabs" id="wallTabs"></div>
+      </div>
+      <div class="wall-body" id="wallBody"></div>
     </div>
   </main>
 </div>
@@ -916,6 +1169,12 @@
   </header>
   <div class="sheet-body">
     <section class="setting">
+      <h3>Tema tampilan</h3>
+      <p>Pilih versi tampilan katalog. Pilihan tersimpan di browser ini dan berlaku untuk halaman ini.</p>
+      <div class="tema-list" id="temaList" role="radiogroup" aria-label="Tema tampilan"></div>
+    </section>
+
+    <section class="setting" data-owner-only>
       <h3>Link untuk tim</h3>
       <p>Bagikan link ini. Tim bisa melihat seluruh katalog, termasuk HPP dan keuntungan, tetapi tidak bisa mengubah apa pun.</p>
       <div class="copy-row">
@@ -928,7 +1187,7 @@
       </div>
     </section>
 
-    <section class="setting">
+    <section class="setting" data-owner-only>
       <h3>PIN owner</h3>
       <div class="pin-grid">
         <label class="field">
@@ -947,7 +1206,7 @@
       <p class="setting-error" id="pinError" hidden></p>
     </section>
 
-    <section class="setting">
+    <section class="setting" data-owner-only>
       <h3>Data</h3>
       <p>Produk disimpan di sheet <b>Katalog</b>. Kolom bantuan (ID, Media Foto, Media Link, Diperbarui) disembunyikan; jangan dihapus.</p>
       <a id="sheetLink" class="textlink" target="_blank" rel="noopener">Buka spreadsheet</a>
@@ -1464,7 +1723,9 @@
     sortKey: null,
     sortDir: 1,
     list: [],
-    shown: 0
+    shown: 0,
+    tema: 'v0',
+    sizeTab: 'all'
   };
 
   var CHUNK = 80;
@@ -1477,13 +1738,14 @@
     'q', 'clear', 'kbd', 'source', 'addBtn',
     'ownerBtn', 'ownerAva', 'ownerRole', 'ownerMenu', 'menuTitle', 'menuSub',
     'menuSettings', 'menuSheet', 'menuReload', 'menuSep', 'menuLock', 'menuLogin',
-    'count', 'reset', 'hint', 'scroll', 'rows',
+    'count', 'reset', 'hint', 'scroll', 'rows', 'card',
+    'wall', 'wallTitle', 'wallCount', 'wallTabs', 'wallBody', 'wallReset',
     'editor', 'productForm', 'editorTitle', 'mediaBox', 'mediaGrid', 'mediaCount',
     'mediaLink', 'mediaLinkAdd', 'linkAdd', 'mediaHint', 'photoInput', 'photoBusy',
     'fNama', 'fUkuran', 'fHpp', 'fJual', 'fUntung', 'fMargin', 'fSumber', 'fCatatan',
     'formError', 'deleteBtn', 'saveBtn',
     'settings', 'teamUrl', 'copyTeam', 'rotateTeam', 'pinCurrent', 'pinNew',
-    'changePinBtn', 'pinError', 'sheetLink',
+    'changePinBtn', 'pinError', 'sheetLink', 'temaList',
     'confirm', 'confirmTitle', 'confirmText', 'confirmCancel', 'confirmOk',
     'mediaView', 'mediaTitle', 'mediaProduct', 'mediaStage', 'mediaList',
     'mediaNote', 'mediaOpen', 'mediaShare',
@@ -1624,7 +1886,7 @@
     el.gate.hidden = true;
 
     el.addBtn.hidden = !owner;
-    el.menuSettings.hidden = !owner;
+    el.menuSettings.hidden = false;
     el.menuSheet.hidden = !owner;
     el.menuSep.hidden = !owner;
     el.menuLock.hidden = !owner;
@@ -1632,6 +1894,12 @@
     el.ownerRole.textContent = owner ? 'Owner' : 'Tim';
     el.menuTitle.textContent = owner ? 'Owner' : 'Tim';
     el.menuSub.textContent = owner ? 'Akses penuh' : 'Hanya lihat';
+    el.menuSettings.textContent = owner ? 'Pengaturan & link tim' : 'Pengaturan & tema';
+    document.getElementById('settingsTitle').textContent = owner ? 'Pengaturan & akses tim' : 'Pengaturan & tema';
+
+    document.querySelectorAll('[data-owner-only]').forEach(function (n) {
+      n.hidden = !owner;
+    });
 
     if (S.settings) {
       if (S.settings.sheetUrl) {
@@ -1724,16 +1992,14 @@
   }
 
   function updateBar() {
-    var filtered = !!S.q.trim() || S.source !== 'all';
+    var filtered = !!S.q.trim() || S.source !== 'all' || S.sizeTab !== 'all';
     el.count.textContent = filtered
       ? S.list.length + ' hasil dari ' + S.products.length
       : S.products.length + ' produk';
     el.clear.hidden = !S.q;
     el.kbd.hidden = !!S.q;
     el.reset.hidden = !filtered;
-  }
-
-  function updateHint() {
+  }  function updateHint() {
     var overflow = el.scroll.scrollWidth > el.scroll.clientWidth + 1;
     el.hint.hidden = !overflow;
   }
@@ -1835,6 +2101,16 @@
     updateBar();
     updateSortHeaders();
 
+    if (S.tema === 'v1') {
+      el.card.hidden = true;
+      el.wall.hidden = false;
+      renderWall();
+      return;
+    }
+
+    el.card.hidden = false;
+    el.wall.hidden = true;
+
     if (!S.list.length) {
       var filtered = !!S.q.trim() || S.source !== 'all';
       var isOwner = S.role === 'owner';
@@ -1865,9 +2141,191 @@
   function resetFilters() {
     S.q = '';
     S.source = 'all';
+    S.sizeTab = 'all';
     el.q.value = '';
     el.source.value = 'all';
     render();
+  }
+
+  /* =====================================================================
+     Tema — versi 0 (tabel) & versi 1 (Dinding Judul)
+     ===================================================================== */
+
+  var TEMA_KEY = 'katalog.tema.v1';
+
+  var TEMAS = [
+    {
+      id: 'v0',
+      nama: 'Tabel',
+      tag: 'versi 0',
+      ket: 'Delapan kolom rapi dalam satu layar. Semua harga sejajar, enak dibandingkan.'
+    },
+    {
+      id: 'v1',
+      nama: 'Dinding Judul',
+      tag: 'versi 1',
+      ket: 'Kartu per model, disusun jadi rak. Lebih ringan dipandang, harga tetap terbaca.'
+    }
+  ];
+
+  function readTema() {
+    try {
+      var t = localStorage.getItem(TEMA_KEY);
+      if (t === 'v1' || t === 'v0') return t;
+    } catch (err) {}
+    return 'v0';
+  }
+
+  function saveTema(id) {
+    try { localStorage.setItem(TEMA_KEY, id); } catch (err) {}
+  }
+
+  function applyTema(id, rerender) {
+    S.tema = id === 'v1' ? 'v1' : 'v0';
+    document.documentElement.setAttribute('data-tema', S.tema);
+    renderTemaList();
+    if (rerender !== false) render();
+  }
+
+  function renderTemaList() {
+    if (!el.temaList) return;
+    var html = '';
+    TEMAS.forEach(function (t) {
+      var on = t.id === S.tema;
+      html += '<button type="button" class="tema-card" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-tema-pick="' + t.id + '">' +
+        '<span class="tema-swatch ' + t.id + '" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<span class="tema-text"><b>' + esc(t.nama) + '<span class="tema-tag">' + esc(t.tag) + '</span></b>' +
+        '<span>' + esc(t.ket) + '</span></span>' +
+        '<span class="tema-check" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+        '</button>';
+    });
+    el.temaList.innerHTML = html;
+  }
+
+  var SIZE_RE = /(\d{2,3})\s*[x×]\s*(\d{1,3})(?!\d)/;
+
+  function sizeOf(p) {
+    var m = SIZE_RE.exec(String(p.ukuran || '')) || SIZE_RE.exec(String(p.nama || ''));
+    if (!m) return null;
+    return { w: Number(m[1]), h: Number(m[2]), label: m[1] + '×' + m[2] };
+  }
+
+  /* Nama model tanpa ukuran di belakangnya. */
+  function modelOf(p) {
+    var nama = String(p.nama || '');
+    var m = SIZE_RE.exec(nama);
+    if (!m) return nama;
+    var cut = nama.slice(0, m.index).replace(/\s*[-–—(]\s*$/, '').trim();
+    return cut || nama;
+  }
+
+  function hueOf(text) {
+    var h = 0;
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+    return h;
+  }
+
+  function initialsOf(name) {
+    var words = String(name || '').trim().split(/\s+/).filter(function (w) {
+      return w && !/^(d|r|sb|lis)$/i.test(w);
+    });
+    if (!words.length) return '?';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  function wallTile(p) {
+    var sz = sizeOf(p);
+    var med = mediaList(p);
+    var photo = null;
+    for (var i = 0; i < med.length; i++) if (med[i].type === 'photo') { photo = med[i]; break; }
+
+    var cls = p.untung == null ? ' zero' : (p.untung < 0 ? ' neg' : '');
+    var margin = (p.untung != null && p.jual) ? Math.round((p.untung / p.jual) * 100) : null;
+
+    var art = '<span class="art' + (photo ? ' has-photo' : '') + '" style="--h:' + hueOf(p.nama) + '">' +
+      (photo
+        ? '<img src="' + esc(photo.url || photo.large) + '" alt="" loading="lazy">'
+        : '<span class="mono" aria-hidden="true">' + esc(initialsOf(modelOf(p))) + '</span>') +
+      (sz ? '<span class="sz">' + esc(sz.label) + '</span>' : '') +
+      (med.length > 1 ? '<span class="mbadge">' + med.length + '</span>' : '') +
+      '</span>';
+
+    var delta = p.untung == null
+      ? '—'
+      : (p.untung < 0 ? '-' : '+') + rp(Math.abs(p.untung)).replace(/^Rp\s?/, 'Rp ') + (margin != null ? ' · ' + margin + '%' : '');
+
+    return '<div class="tile" role="button" tabindex="0" data-wall="' + esc(p.id) + '" aria-label="' + esc(p.nama) + '">' +
+      art +
+      '<span class="meta">' +
+      '<b>' + mark(modelOf(p)) + '</b>' +
+      '<span class="size">' + (sz ? esc(sz.label) : 'Tanpa ukuran') + ' · HPP ' + rp(p.hpp) + '</span>' +
+      '<span class="price">' + rp(p.jual) + '</span>' +
+      '<span class="delta' + cls + '">' + esc(delta) + '</span>' +
+      '</span></div>';
+  }
+
+  function renderWall() {
+    var list = S.list;
+    var total = S.products.length;
+
+    /* Tab lebar: dari semua produk, bukan hanya hasil filter. */
+    var widths = {};
+    S.products.forEach(function (p) {
+      var sz = sizeOf(p);
+      var k = sz ? String(sz.w) : '0';
+      widths[k] = (widths[k] || 0) + 1;
+    });
+    var keys = Object.keys(widths).filter(function (k) { return k !== '0'; })
+      .sort(function (a, b) { return Number(b) - Number(a); });
+    if (S.sizeTab !== 'all' && !widths[S.sizeTab]) S.sizeTab = 'all';
+
+    var tabs = '<button type="button" data-size-tab="all" aria-pressed="' + (S.sizeTab === 'all') + '">Semua</button>';
+    keys.forEach(function (k) {
+      tabs += '<button type="button" data-size-tab="' + k + '" aria-pressed="' + (S.sizeTab === k) + '">' + k + ' cm</button>';
+    });
+    if (widths['0']) {
+      tabs += '<button type="button" data-size-tab="0" aria-pressed="' + (S.sizeTab === '0') + '">Tanpa ukuran <i>' + widths['0'] + '</i></button>';
+    }
+    el.wallTabs.innerHTML = tabs;
+    if (el.wallReset) {
+      el.wallReset.hidden = !(S.q.trim() || S.source !== 'all' || S.sizeTab !== 'all');
+    }
+
+    var shown = S.sizeTab === 'all' ? list : list.filter(function (p) {
+      var sz = sizeOf(p);
+      return (sz ? String(sz.w) : '0') === S.sizeTab;
+    });
+
+    var modelCount = {};
+    shown.forEach(function (p) { modelCount[modelOf(p)] = 1; });
+    var nModel = Object.keys(modelCount).length;
+
+    el.wallTitle.textContent = shown.length + ' produk';
+    el.wallCount.textContent = nModel + ' model' + (shown.length !== total ? ' · dari ' + total : '');
+
+    if (!shown.length) {
+      el.wallBody.innerHTML = '<div class="wall-empty">' +
+        '<b>Tidak ada produk yang cocok</b>' +
+        '<p>Coba kata kunci lain, atau hapus filter.</p>' +
+        '<button type="button" class="btn" data-wall-reset>Hapus filter</button>' +
+        '</div>';
+      return;
+    }
+
+    /* Urut: lebar terbesar dulu, lalu tebal, lalu nama. */
+    var items = shown.slice().sort(function (a, b) {
+      var sa = sizeOf(a), sb = sizeOf(b);
+      return ((sb ? sb.w : -1) - (sa ? sa.w : -1)) ||
+        ((sb ? sb.h : 0) - (sa ? sa.h : 0)) ||
+        String(a.nama).localeCompare(String(b.nama), 'id', { numeric: true });
+    });
+
+    var html = '<div class="wall-grid">';
+    items.forEach(function (p) { html += wallTile(p); });
+    html += '</div>';
+    el.wallBody.innerHTML = html;
   }
 
   /* =====================================================================
@@ -2455,12 +2913,12 @@
      ===================================================================== */
 
   function openSettings() {
-    if (S.role !== 'owner') return;
     el.teamUrl.value = S.settings ? (S.settings.teamUrl || '') : '';
     if (S.settings && S.settings.sheetUrl) el.sheetLink.href = S.settings.sheetUrl;
     el.pinCurrent.value = '';
     el.pinNew.value = '';
     el.pinError.hidden = true;
+    renderTemaList();
     el.settings.showModal();
   }
 
@@ -2511,6 +2969,43 @@
   });
   el.source.addEventListener('change', function () { S.source = el.source.value; render(); });
   el.reset.addEventListener('click', resetFilters);
+
+  /* Tema: pemilihan di Settings */
+  if (el.temaList) {
+    el.temaList.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tema-pick]');
+      if (!b) return;
+      var id = b.getAttribute('data-tema-pick');
+      if (id === S.tema) return;
+      saveTema(id);
+      applyTema(id);
+      toast('Tema: ' + (id === 'v1' ? 'Dinding Judul' : 'Tabel'));
+    });
+  }
+
+  /* Dinding Judul: tab lebar & klik kartu */
+  el.wallReset.addEventListener('click', resetFilters);
+  el.wallTabs.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-size-tab]');
+    if (!b) return;
+    S.sizeTab = b.getAttribute('data-size-tab');
+    render();
+  });
+
+  el.wallBody.addEventListener('click', function (e) {
+    var reset = e.target.closest('[data-wall-reset]');
+    if (reset) { resetFilters(); return; }
+    var tile = e.target.closest('[data-wall]');
+    if (tile) openEditor(findProduct(tile.getAttribute('data-wall')));
+  });
+
+  el.wallBody.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var tile = e.target.closest('[data-wall]');
+    if (!tile) return;
+    e.preventDefault();
+    openEditor(findProduct(tile.getAttribute('data-wall')));
+  });
 
   document.querySelectorAll('thead th[data-sort]').forEach(function (th) {
     function act() {
@@ -2957,6 +3452,11 @@
 
   var isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
   el.kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
+
+  /* Tema tersimpan dipakai sebelum render pertama. */
+  S.tema = readTema();
+  document.documentElement.setAttribute('data-tema', S.tema);
+  renderTemaList();
 
   captureViewToken().then(boot);
 })();
