@@ -197,7 +197,7 @@
   }
   button.thumb{cursor:zoom-in}
   button.thumb:hover{border-color:#b9c0cb}
-  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
   .thumb-fallback{width:18px;height:18px;color:var(--faint);display:block}
   .thumb.broken img{display:none}
   .thumb-play{background:#eef1f4;color:var(--ink-2)}
@@ -281,7 +281,7 @@
   .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
   .media-tile{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fbfcfd}
   .media-open{position:absolute;inset:0;border:0;padding:0;background:#eef1f4;display:block;cursor:zoom-in}
-  .media-open img{width:100%;height:100%;object-fit:cover;display:block}
+  .media-open img{width:100%;height:100%;object-fit:contain;display:block}
   .media-wait{display:grid;place-items:center;height:100%;color:var(--faint);font-size:14px}
   .media-del{
     position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;
@@ -289,6 +289,23 @@
     display:grid;place-items:center;padding:0;z-index:1;
   }
   .media-del:hover{background:rgba(16,24,40,.92)}
+  /* Kontrol urutan foto: satu bar di bawah tile (bintang = foto profil, ‹ › geser). */
+  .media-tile.is-main{outline:2px solid var(--focus,#101828);outline-offset:-2px}
+  .media-ord{
+    position:absolute;left:0;right:0;bottom:0;z-index:2;
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+    padding:3px 4px;background:linear-gradient(180deg,rgba(16,24,40,0),rgba(16,24,40,.62));
+  }
+  .media-ord-nav{display:flex;gap:3px}
+  .media-star,.media-mv{
+    width:20px;height:20px;border:0;border-radius:5px;padding:0;line-height:1;
+    display:grid;place-items:center;font-family:inherit;
+    background:rgba(255,255,255,.9);color:var(--ink-2);font-size:11px;
+  }
+  .media-star.on{background:#fff;color:#e4572e}
+  .media-mv{font-size:13px;font-weight:700}
+  .media-star:disabled,.media-mv:disabled{opacity:.4}
+  .media-star:not(:disabled):hover,.media-mv:not(:disabled):hover{background:#fff;color:var(--ink)}
   .media-add{
     aspect-ratio:1/1;border:1px dashed #c9ced6;border-radius:9px;background:#fbfcfd;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
@@ -417,7 +434,7 @@
     position:relative;flex:none;width:52px;height:44px;border:1px solid rgba(255,255,255,.16);border-radius:7px;
     overflow:hidden;background:#1b1f27;padding:0;color:#fff;display:grid;place-items:center;
   }
-  .media-chip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .media-chip img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   .media-chip.active{border-color:#fff;box-shadow:0 0 0 1px #fff}
   .media-chip.link svg{width:16px;height:16px}
   .media-chip-tag{position:absolute;left:0;right:0;bottom:0;font-size:7px;text-align:center;background:rgba(0,0,0,.6);padding:1px 0}
@@ -702,7 +719,12 @@
   .pd-hero.no-media{aspect-ratio:16/7;cursor:default;background:var(--pd-soft)}
   .pd-hero.no-media .pd-monogram{font-size:44px}
   .pd-hero-inner{position:absolute;inset:0;display:grid;place-items:center}
-  .pd-hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .pd-hero-inner{isolation:isolate}
+  .pd-hero .pd-hero-bg{
+    position:absolute;inset:-8%;background-size:cover;background-position:center;
+    filter:blur(26px) saturate(1.15) brightness(1.3);opacity:.85;z-index:0;
+  }
+  .pd-hero img{width:100%;height:100%;object-fit:contain;display:block;position:relative;z-index:1}
   .pd-monogram{
     font-size:62px;font-weight:700;letter-spacing:.04em;line-height:1;
     color:var(--pd-mono);text-transform:uppercase;
@@ -736,7 +758,7 @@
     flex:none;width:46px;height:38px;border-radius:6px;overflow:hidden;padding:0;
     border:1.5px solid transparent;background:var(--pd-hero);
   }
-  .pd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pd-thumb img{width:100%;height:100%;object-fit:contain;display:block}
   .pd-thumb[aria-current="true"]{border-color:var(--ink)}
   .pd-thumb-play{display:grid;place-items:center;color:var(--muted);background:var(--pd-hero);border-radius:4px}
   html[data-tema="v1"] .pd-thumb-play{background:#2A323C;color:var(--ink-2)}
@@ -973,7 +995,12 @@
       radial-gradient(115% 95% at 26% 0%,hsl(var(--h,30) 16% 23%),transparent 66%),
       linear-gradient(155deg,hsl(var(--h,30) 10% 17%),hsl(calc(var(--h,30) + 24) 9% 12%));
   }
-  .tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;z-index:1}
+  /* Latar blur dari foto yang sama mengisi ruang kosong foto landscape/potrait. */
+  .tile .art .art-bg{
+    position:absolute;inset:-14%;background-size:cover;background-position:center;
+    filter:blur(22px) saturate(1.15) brightness(1.35);opacity:.9;transform:scale(1.06);
+  }
   .tile .art::after{
     content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,transparent 62%,rgba(8,10,14,.32));
@@ -1000,6 +1027,9 @@
   }
   .tile .meta .size{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;
     line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+  /* "HPP" + nominal tetap satu baris; kalau sempit turun bersama sebagai satu unit. */
+  .tile .meta .size .dim{white-space:nowrap}
+  .tile .meta .size .hpp-inline{white-space:nowrap;display:inline-block}
   .tile .meta .price{display:block;font-size:13px;font-weight:650;margin-top:7px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .tile .meta .delta{display:block;font-size:11px;color:var(--green);margin-top:2px;font-variant-numeric:tabular-nums}
   .tile .meta .delta.neg{color:var(--red)}
@@ -2043,11 +2073,39 @@
   }
 
   function hay(p) {
-    return norm([
+    var fields = [
       p.nama, p.ukuran, p.sumber, p.catatan,
       p.hpp, p.jual, p.untung,
       rp(p.hpp), rp(p.jual), rp(p.untung)
-    ].join(' '));
+    ];
+
+    /* Pecahan angka supaya "1.234.000", "1234000" dan "1234" sama-sama kena,
+       dan ukuran bisa dicari tanpa simbol: "120x10x200" / "120 10 200". */
+    var hpp = parseMoney(p.hpp);
+    var jual = parseMoney(p.jual);
+    if (hpp !== null) fields.push(digitsOnly(p.hpp));
+    if (jual !== null) fields.push(digitsOnly(p.jual));
+    if (p.untung != null) fields.push(digitsOnly(p.untung));
+
+    var dim = dimOf(p.ukuran) || dimOf(p.nama);
+    if (dim) fields.push(dim.label.replace(/×/g, 'x'));
+
+    return norm(fields.join(' '));
+  }
+
+  /* Setiap kata boleh cocok di field mana pun; urutan kata bebas. */
+  function matchesQuery(p, tokens) {
+    if (!tokens.length) return true;
+    var haystack = p._hay || '';
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i];
+      if (haystack.indexOf(t) >= 0) continue;
+      /* "120x10x200" juga cocok untuk "120 10 200" dan sebaliknya. */
+      var flat = t.replace(/[x×*]/g, '');
+      if (flat && /^\d+$/.test(flat) && haystack.replace(/[x×*]/g, '').indexOf(flat) >= 0) continue;
+      return false;
+    }
+    return true;
   }
 
   function prep(p) {
@@ -2198,29 +2256,30 @@
     var tokens = norm(S.q).trim().split(/\s+/).filter(Boolean);
     var out = S.products.filter(function (p) {
       if (S.source !== 'all' && p.sumber !== S.source) return false;
-      for (var i = 0; i < tokens.length; i++) {
-        if (!p._hay || p._hay.indexOf(tokens[i]) < 0) return false;
-      }
-      return true;
+      return matchesQuery(p, tokens);
     });
 
-    if (S.sortKey) {
-      var key = S.sortKey;
-      var dir = S.sortDir;
-      out = out.slice().sort(function (a, b) {
-        var av = key === 'untung' ? a.untung : a[key];
-        var bv = key === 'untung' ? b.untung : b[key];
-        var an = typeof av === 'number', bn = typeof bv === 'number';
-        if (an && bn) return (av - bv) * dir;
-        if (av == null && bv == null) return 0;
-        if (av == null) return 1;
-        if (bv == null) return -1;
-        if (an && !bn) return -1 * dir;
-        if (!an && bn) return 1 * dir;
-        return String(av).localeCompare(String(bv), 'id', { numeric: true }) * dir;
+    /* Urutan bawaan: abjad nama produk. Klik judul kolom tetap menimpanya. */
+    if (!S.sortKey) {
+      return out.slice().sort(function (a, b) {
+        return String(a.nama).localeCompare(String(b.nama), 'id', { numeric: true, sensitivity: 'base' });
       });
     }
-    return out;
+
+    var key = S.sortKey;
+    var dir = S.sortDir;
+    return out.slice().sort(function (a, b) {
+      var av = key === 'untung' ? a.untung : a[key];
+      var bv = key === 'untung' ? b.untung : b[key];
+      var an = typeof av === 'number', bn = typeof bv === 'number';
+      if (an && bn) return (av - bv) * dir;
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      if (an && !bn) return -1 * dir;
+      if (!an && bn) return 1 * dir;
+      return String(av).localeCompare(String(bv), 'id', { numeric: true }) * dir;
+    });
   }
 
   function updateSortHeaders() {
@@ -2457,20 +2516,32 @@
     el.temaList.innerHTML = html;
   }
 
-  var SIZE_RE = /(\d{2,3})\s*[x×]\s*(\d{1,3})(?!\d)/;
+  /* Rantai ukuran utuh: "120x10x200", "160 × 200 × 20", "180x8".
+     Dulu hanya dua angka pertama yang diambil sehingga 120x10x200 tampil
+     "120×10". Angka pertama 2–4 digit supaya "2 pcs" atau "D22" tak ikut. */
+  var DIM_RE = /(\d{2,4})\s*[x×]\s*(\d{1,4})(?:\s*[x×]\s*(\d{1,4}))?(?:\s*[x×]\s*(\d{1,4}))?/;
+
+  function dimOf(text) {
+    var m = DIM_RE.exec(String(text || ''));
+    if (!m) return null;
+    var nums = [m[1], m[2], m[3], m[4]].filter(function (v) {
+      return v != null && v !== '';
+    });
+    return { w: Number(nums[0]), h: Number(nums[1]), label: nums.join('×'), raw: m[0] };
+  }
 
   function sizeOf(p) {
-    var m = SIZE_RE.exec(String(p.ukuran || '')) || SIZE_RE.exec(String(p.nama || ''));
-    if (!m) return null;
-    return { w: Number(m[1]), h: Number(m[2]), label: m[1] + '×' + m[2] };
+    var d = dimOf(p.ukuran) || dimOf(p.nama);
+    if (!d) return null;
+    return { w: d.w, h: d.h, label: d.label };
   }
 
   /* Nama model tanpa ukuran di belakangnya. */
   function modelOf(p) {
     var nama = String(p.nama || '');
-    var m = SIZE_RE.exec(nama);
-    if (!m) return nama;
-    var cut = nama.slice(0, m.index).replace(/\s*[-–—(]\s*$/, '').trim();
+    var d = dimOf(nama);
+    if (!d) return nama;
+    var cut = nama.slice(0, nama.indexOf(d.raw)).replace(/[\s\-–—(,]+$/, '').trim();
     return cut || nama;
   }
 
@@ -2498,7 +2569,8 @@
 
     var art = '<span class="art' + (photo ? ' has-photo' : '') + '" style="--h:' + hueOf(p.nama) + '">' +
       (photo
-        ? '<img src="' + esc(photo.url || photo.large) + '" alt="" loading="lazy">'
+        ? '<span class="art-bg" style="background-image:url(&quot;' + esc(photo.url || photo.large) + '&quot;)" aria-hidden="true"></span>' +
+          '<img src="' + esc(photo.url || photo.large) + '" alt="" loading="lazy">'
         : '<span class="mono" aria-hidden="true">' + esc(initialsOf(modelOf(p))) + '</span>') +
       (sz ? '<span class="sz">' + esc(sz.label) + '</span>' : '') +
       (med.length > 1 ? '<span class="mbadge">' + med.length + '</span>' : '') +
@@ -2534,7 +2606,9 @@
       art +
       '<span class="meta">' +
       '<b>' + mark(modelOf(p)) + '</b>' +
-      '<span class="size">' + (sz ? esc(sz.label) : 'Tanpa ukuran') + ' · HPP ' + rp(p.hpp) + '</span>' +
+      /* "HPP" dan nominalnya satu kesatuan; kalau tidak muat, turun bersama. */
+      '<span class="size"><span class="dim">' + (sz ? esc(sz.label) : 'Tanpa ukuran') + '</span> ' +
+      '<span class="hpp-inline">· HPP ' + rp(p.hpp) + '</span></span>' +
       '<span class="price">' + rp(p.jual) + '</span>' +
       '<span class="delta' + cls + '">' + esc(delta) + '</span>' +
       '</span></div>';
@@ -2564,7 +2638,9 @@
       html = pdPlaceholder(p);
       el.pdPlay.hidden = true;
     } else if (m.type === 'photo') {
-      html = '<img src="' + esc(m.large || m.url) + '" alt="' + esc(p.nama || '') + '">';
+      var src = esc(m.large || m.url);
+      html = '<span class="pd-hero-bg" style="background-image:url(&quot;' + src + '&quot;)" aria-hidden="true"></span>' +
+        '<img src="' + src + '" alt="' + esc(p.nama || '') + '">';
       el.pdPlay.hidden = true;
     } else {
       html = pdPlaceholder(p);
@@ -2637,13 +2713,16 @@
 
     /* Ukuran sudah menempel di nama (nama sering memuat ukuran), jangan diulang. */
     var nama = String(p.nama || '');
-    var sz = sizeOf(p);
     var ukuran = String(p.ukuran || '').trim();
-    var dup = ukuran && nama.replace(/\s+/g, ' ').indexOf(ukuran.replace(/\s+/g, ' ')) >= 0;
-    var namaPunyaUkuran = sz && nama.replace(/\s+/g, '').indexOf(sz.label.replace('×', 'x')) >= 0;
+    var squash = function (s) { return String(s).replace(/\s+/g, ' ').toLowerCase(); };
+    var nums = function (s) { return String(s).replace(/[^\d]/g, ''); };
+    var dimNama = dimOf(nama);
+    var dimUkur = dimOf(ukuran);
+    var dup = !ukuran || squash(nama).indexOf(squash(ukuran)) >= 0 ||
+      (!!dimNama && !!dimUkur && nums(dimNama.raw) === nums(dimUkur.raw));
 
     el.pdName.textContent = nama;
-    el.pdSize.textContent = (dup || namaPunyaUkuran) ? '' : ukuran;
+    el.pdSize.textContent = dup ? '' : ukuran;
     el.pdSize.hidden = !el.pdSize.textContent;
     el.pdInfoProduct.textContent = nama;
 
@@ -2791,13 +2870,32 @@
 
     var photoHtml = '';
     var linkHtml = '';
+    var photoNo = -1;
+    var lastPhoto = photos - 1;
     E.media.forEach(function (m, i) {
       if (m.type === 'photo') {
-        photoHtml += '<div class="media-tile">' +
+        photoNo++;
+        var first = photoNo === 0;
+        var ord = E.readonly ? '' :
+          '<span class="media-ord">' +
+          '<button type="button" class="media-star' + (first ? ' on' : '') + '" data-main-media="' + i + '"' +
+          ' aria-label="' + (first ? 'Foto profil' : 'Jadikan foto profil') + '"' +
+          ' title="' + (first ? 'Foto profil' : 'Jadikan foto profil') + '"' + (first ? ' aria-pressed="true"' : '') + '>' +
+          (first ? '★' : '☆') + '</button>' +
+          '<span class="media-ord-nav">' +
+          '<button type="button" class="media-mv" data-move-media="' + i + '" data-dir="-1" aria-label="Geser foto ke kiri"' +
+          (first ? ' disabled' : '') + '>‹</button>' +
+          '<button type="button" class="media-mv" data-move-media="' + i + '" data-dir="1" aria-label="Geser foto ke kanan"' +
+          (photoNo === lastPhoto ? ' disabled' : '') + '>›</button>' +
+          '</span>' +
+          '</span>';
+
+        photoHtml += '<div class="media-tile' + (first ? ' is-main' : '') + '">' +
           '<button type="button" class="media-open" data-view-media="' + i + '" aria-label="Lihat foto">' +
           (m.url ? '<img src="' + esc(m.url) + '" alt="">' : '<span class="media-wait">…</span>') +
           '</button>' +
           (E.readonly ? '' : '<button type="button" class="media-del" data-remove-media="' + i + '" aria-label="Hapus foto">×</button>') +
+          ord +
           '</div>';
       } else {
         linkHtml += '<div class="media-link">' +
@@ -2850,6 +2948,41 @@
     if (E.readonly || E.saving) return;
     if (index < 0 || index >= E.media.length) return;
     E.media.splice(index, 1);
+    clearFormError();
+    renderEditorMedia();
+  }
+
+  /* Geser foto satu langkah. Urutan ini juga urutan yang dilihat tim:
+     foto pertama otomatis jadi foto profil (kartu, tabel, dan detail). */
+  function moveEditorMedia(index, dir) {
+    if (E.readonly || E.saving) return;
+    if (index < 0 || index >= E.media.length) return;
+    if (E.media[index].type !== 'photo') return;
+    var photoIdx = [];
+    E.media.forEach(function (m, i) { if (m.type === 'photo') photoIdx.push(i); });
+    var at = photoIdx.indexOf(index);
+    var to = at + dir;
+    if (at < 0 || to < 0 || to >= photoIdx.length) return;
+    var j = photoIdx[to];
+    var tmp = E.media[index];
+    E.media[index] = E.media[j];
+    E.media[j] = tmp;
+    clearFormError();
+    renderEditorMedia();
+  }
+
+  /* Jadikan foto ini foto profil: pindah ke posisi foto paling awal. */
+  function makeMainPhoto(index) {
+    if (E.readonly || E.saving) return;
+    var m = E.media[index];
+    if (!m || m.type !== 'photo') return;
+    var firstPhoto = -1;
+    for (var i = 0; i < E.media.length; i++) {
+      if (E.media[i].type === 'photo') { firstPhoto = i; break; }
+    }
+    if (firstPhoto < 0 || firstPhoto === index) return;
+    E.media.splice(index, 1);
+    E.media.splice(firstPhoto, 0, m);
     clearFormError();
     renderEditorMedia();
   }
@@ -3547,6 +3680,16 @@
     var view = e.target.closest('[data-view-media]');
     if (view) {
       openEditorMedia(Number(view.getAttribute('data-view-media')));
+      return;
+    }
+    var star = e.target.closest('[data-main-media]');
+    if (star) {
+      makeMainPhoto(Number(star.getAttribute('data-main-media')));
+      return;
+    }
+    var mv = e.target.closest('[data-move-media]');
+    if (mv) {
+      moveEditorMedia(Number(mv.getAttribute('data-move-media')), Number(mv.getAttribute('data-dir')));
       return;
     }
     var rm = e.target.closest('[data-remove-media]');
