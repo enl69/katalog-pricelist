@@ -1278,7 +1278,7 @@
 
     <div class="gate-body" id="gateUnlock" hidden>
       <h1>Masuk owner</h1>
-      <p class="gate-lead">Masukkan PIN untuk mengubah katalog. Untuk melihat saja, buka link tim dari owner.</p>
+      <p class="gate-lead">Masukkan PIN untuk mengubah katalog. Untuk melihat saja, pakai tombol di bawah atau buka link tim dari owner.</p>
       <form id="unlockForm" autocomplete="off">
         <label class="gate-field">
           <span>PIN owner</span>
@@ -1288,6 +1288,7 @@
         <p class="gate-error" id="unlockError" hidden></p>
         <button class="btn primary wide" id="unlockBtn" type="submit">Masuk</button>
       </form>
+      <button class="btn wide" id="gateTeam" type="button" hidden>Lihat sebagai Tim</button>
       <p class="gate-foot">Tidak punya PIN? Ini katalog pribadi; minta akses ke pemiliknya.</p>
     </div>
 
@@ -1643,7 +1644,7 @@
   function readAdmin() {
     try {
       var raw = localStorage.getItem(ADMIN_KEY);
-      if (!raw) return '';
+      if (!raw) return previewAdminOk() ? 'preview-admin' : '';
       var o = JSON.parse(raw);
       if (!o || !o.token || !o.exp || o.exp < Date.now()) {
         localStorage.removeItem(ADMIN_KEY);
@@ -1654,6 +1655,10 @@
       return '';
     }
   }
+
+  /* Sesi owner yang masih berlaku di browser ini (dipakai untuk memilih
+     pintu masuk tanpa memaksa PIN). */
+  function hasOwnerSession() { return !!readAdmin(); }
 
   function saveAdmin(res) {
     S.adminToken = res.authToken;
@@ -1690,14 +1695,13 @@
     } catch (err) {}
   }
 
-  // Link tim harus tetap tampil sebagai Tim meskipun browser ini masih
-  // menyimpan sesi owner. Sesi owner baru dipakai kalau bukan mode tim.
-  function authPayload() {
-    var view = readView();
-    var team = !!view && readTeamMode();
+  /* Link tim harus tetap tampil sebagai Tim meskipun browser ini masih
+     menyimpan sesi owner. Sesi owner tidak dihapus, hanya tidak dipakai
+     selama tab ini berada di mode Tim. */
+  function authPayload(viewToken, team) {
     return {
       adminToken: team ? '' : readAdmin(),
-      viewToken: view
+      viewToken: viewToken || ''
     };
   }
 
@@ -1885,7 +1889,10 @@
     switch (fn) {
       case 'bootstrap':
         var adminOk = previewAdminOk();
-        if (params.get('mode') === 'gate' && !adminOk) {
+        // Link tim (token valid) tetap membuka katalog walau ?mode=gate dipakai,
+        // sama seperti di produksi: link tim menang atas sesi owner.
+        var teamLink = !!(arg && arg.viewToken && !arg.adminToken);
+        if (params.get('mode') === 'gate' && !adminOk && !teamLink) {
           return {
             authorized: false,
             needsSetup: params.get('setup') === '1' && !previewState().configured,
@@ -2027,7 +2034,7 @@
   var el = {};
   ['app', 'gate', 'gateLoading', 'gateUnlock', 'gateSetup', 'gateInvalid', 'gateError',
     'gateErrorText', 'gateRetry',
-    'unlockForm', 'gatePin', 'unlockError', 'unlockBtn',
+    'unlockForm', 'gatePin', 'unlockError', 'unlockBtn', 'gateTeam',
     'setupForm', 'setupPin', 'setupPin2', 'setupError', 'setupBtn', 'invalidUnlock',
     'q', 'clear', 'kbd', 'source', 'addBtn',
     'ownerBtn', 'ownerAva', 'ownerRole', 'ownerMenu', 'menuTitle', 'menuSub',
@@ -2151,6 +2158,7 @@
     el.gateSetup.hidden = mode !== 'setup';
     el.gateInvalid.hidden = mode !== 'invalid';
     el.gateError.hidden = mode !== 'error';
+    if (mode === 'unlock') el.gateTeam.hidden = !readView();
 
     if (mode === 'unlock') {
       el.unlockError.hidden = true;
@@ -2178,12 +2186,20 @@
     btn.textContent = busy ? 'Memeriksa…' : label;
   }
 
-  async function boot() {
+  /* Dua pintu, dua mode.
+     - Link tim (`?t=…`) SELALU membuka tampilan Tim, walaupun browser ini masih
+       menyimpan sesi owner. Sesi owner tidak dihapus, jadi PIN owner tetap bisa
+       dipakai kapan saja lewat menu akun.
+     - Tanpa token di URL, sesi owner dipakai kalau ada; kalau tidak, minta PIN.
+       Token tim sisa dari kunjungan lama tidak boleh diam-diam membuka mode Tim. */
+  async function boot(viewToken, team) {
     showGate('loading');
     el.ownerRole.textContent = 'Memuat…';
+    setTeamMode(!!team);
+
     var res;
     try {
-      res = await call('bootstrap', authPayload());
+      res = await call('bootstrap', authPayload(viewToken, team));
     } catch (err) {
       showGate('error', err && err.message);
       return;
@@ -2193,6 +2209,13 @@
     if (res && res.needsSetup) { showGate('setup'); return; }
     if (res && res.hasViewToken) { showGate('invalid'); return; }
     showGate('unlock');
+  }
+
+  /* Tombol di layar PIN: buka katalog sebagai Tim tanpa mengubah URL. */
+  function openTeamView() {
+    var token = readView();
+    if (!token) return;
+    boot(token, true);
   }
 
   function enterApp(res) {
@@ -3825,6 +3848,8 @@
   });
   el.menuLogin.addEventListener('click', function () {
     toggleMenu(false);
+    // Kalau browser ini masih menyimpan sesi owner, kembali ke owner tanpa PIN.
+    if (hasOwnerSession()) { boot('', false); return; }
     showGate('unlock');
   });
 
@@ -3947,6 +3972,7 @@
     }
   });
 
+  el.gateTeam.addEventListener('click', function () { openTeamView(); });
   el.invalidUnlock.addEventListener('click', function () { showGate('unlock'); });
   el.gateRetry.addEventListener('click', function () { boot(); });
 
@@ -3987,7 +4013,6 @@
   function rememberViewToken(t) {
     if (!t) return false;
     VIEW_PARAM = t;
-    setTeamMode(true);
     try { localStorage.setItem(VIEW_KEY, t); return true; } catch (err) { return false; }
   }
 
@@ -4005,12 +4030,15 @@
     } catch (err) {}
   }
 
+  /* Hasil: token untuk bootstrap ini + apakah token benar-benar datang dari
+     URL (bukan sisa localStorage). */
   function captureViewToken() {
     try {
       var t = new URL(location.href).searchParams.get('t');
       if (t) {
-        if (rememberViewToken(t)) cleanUrlToken();
-        return Promise.resolve();
+        var saved = rememberViewToken(t);
+        cleanUrlToken();
+        return Promise.resolve({ token: t, fromUrl: true, saved: saved });
       }
     } catch (err) {}
 
@@ -4020,7 +4048,7 @@
       return new Promise(function (resolve) {
         var settled = false;
         var timer = setTimeout(function () {
-          if (!settled) { settled = true; resolve(); }
+          if (!settled) { settled = true; resolve({ token: readView(), fromUrl: false }); }
         }, 500);
         try {
           google.script.url.getLocation(function (loc) {
@@ -4029,17 +4057,20 @@
             clearTimeout(timer);
             var param = loc && loc.parameter && loc.parameter.t;
             if (param) {
-              rememberViewToken(param);
+              var saved = rememberViewToken(param);
               cleanUrlToken();
+              resolve({ token: param, fromUrl: true, saved: saved });
+              return;
             }
-            resolve();
+            resolve({ token: '', fromUrl: false });
           });
         } catch (err) {
-          if (!settled) { settled = true; clearTimeout(timer); resolve(); }
+          if (!settled) { settled = true; clearTimeout(timer); resolve({ token: readView(), fromUrl: false }); }
         }
       });
     }
-    return Promise.resolve();
+    // Tanpa token di URL: sesi owner dipakai kalau ada, token tim lama diabaikan.
+    return Promise.resolve({ token: '', fromUrl: false });
   }
 
   var isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
@@ -4048,7 +4079,23 @@
   /* Satu tampilan: Dinding Judul selalu aktif. */
   applyTema();
 
-  captureViewToken().then(boot);
+  captureViewToken().then(function (found) {
+    var stored = readView();
+
+    // 1) Link tim di URL: selalu Tim, sesi owner tidak dipakai (tidak dihapus).
+    if (found && found.fromUrl) { boot(found.token, true); return; }
+
+    // 2) Tab ini sedang dipakai untuk melihat sebagai Tim (mis. halaman di-refresh).
+    //    Owner yang ingin kembali cukup klik "Masuk sebagai owner" di menu akun.
+    if (readTeamMode() && stored) { boot(stored, true); return; }
+
+    // 3) Link biasa (tanpa `?t=`) + sesi owner masih berlaku: buka sebagai owner.
+    if (hasOwnerSession()) { boot('', false); return; }
+
+    // 4) Belum ada sesi apa pun: minta PIN owner. Kalau browser ini masih
+    //    menyimpan token tim, layar PIN menawarkan tombol "Lihat sebagai Tim".
+    boot('', false);
+  });
 })();
 </script>
 </body>
