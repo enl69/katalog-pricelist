@@ -2017,7 +2017,7 @@
     sortDir: 1,
     list: [],
     shown: 0,
-    tema: 'v0',
+    tema: 'v1',
     sizeTab: 'all'
   };
 
@@ -4045,7 +4045,7 @@
   var isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
   el.kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
 
-  /* Tema tersimpan dipakai sebelum render pertama. */
+  /* Satu tampilan: Dinding Judul selalu aktif. */
   applyTema();
 
   captureViewToken().then(boot);
