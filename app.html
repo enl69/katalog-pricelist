@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-tema="v0">
+<html lang="id" data-tema="v1">
 <head>
   <base target="_top">
   <meta charset="utf-8">
@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>(function(){try{var t=localStorage.getItem('katalog.tema.v1');if(t==='v1')document.documentElement.setAttribute('data-tema','v1');}catch(e){}})();</script>
 <style>
   :root{
     --bg:#f7f8fa; --card:#fff; --ink:#101828; --ink-2:#344054; --muted:#5f6c80;
@@ -996,6 +995,7 @@
       linear-gradient(155deg,hsl(var(--h,30) 10% 17%),hsl(calc(var(--h,30) + 24) 9% 12%));
   }
   .tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;z-index:1}
+  .tile .art[data-wall-media]{cursor:zoom-in}
   /* Latar blur dari foto yang sama mengisi ruang kosong foto landscape/potrait. */
   .tile .art .art-bg{
     position:absolute;inset:-14%;background-size:cover;background-position:center;
@@ -1034,6 +1034,15 @@
   .tile .meta .delta{display:block;font-size:11px;color:var(--green);margin-top:2px;font-variant-numeric:tabular-nums}
   .tile .meta .delta.neg{color:var(--red)}
   .tile .meta .delta.zero{color:var(--muted)}
+  /* Aksi di kartu: lihat media & catatan, hanya bila ada isinya. */
+  .tile .meta .tile-acts{display:flex;justify-content:flex-end;gap:6px;margin-top:7px;margin-bottom:-3px}
+  .tile .meta .tile-act{
+    display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;
+    border:1px solid var(--line);border-radius:6px;background:transparent;
+    font-family:inherit;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer;
+  }
+  .tile .meta .tile-act svg{width:12px;height:12px;flex:none;fill:none}
+  .tile .meta .tile-act:hover{color:var(--ink);border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.04)}
 
   /* Kartu tim: nama + ukuran satu baris teks, satu tipografi. */
   .tile-team .meta{padding:10px 11px 11px}
@@ -1124,6 +1133,14 @@
     .wall-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
     .tile .meta{padding:7px 8px 8px}
     .wall-title{flex-wrap:wrap;gap:3px 8px}
+  }
+  /* Landscape sangat pendek: appbar setipis mungkin supaya konten dapat ruang. */
+  @media (max-width:900px) and (max-height:480px){
+    html[data-tema="v1"] .appbar{padding:6px 12px}
+    html[data-tema="v1"] .searchwrap,
+    html[data-tema="v1"] .selectwrap select,
+    html[data-tema="v1"] .add,
+    html[data-tema="v1"] .owner{height:40px}
   }
 </style>
   <script>window.KATALOG_API = "https://script.google.com/macros/s/AKfycbzPN_Y4xXYOAl4KLBbpoCOPXraZ46GHORv3zS5hN_WOdYDTiMFgovIuB8wo_9fXkSQ-0w/exec";</script>
@@ -1388,12 +1405,6 @@
     <button type="button" class="icon-btn" data-close aria-label="Tutup">×</button>
   </header>
   <div class="sheet-body">
-    <section class="setting">
-      <h3>Tema tampilan</h3>
-      <p>Pilih versi tampilan katalog. Pilihan tersimpan di browser ini dan berlaku untuk halaman ini.</p>
-      <div class="tema-list" id="temaList" role="radiogroup" aria-label="Tema tampilan"></div>
-    </section>
-
     <section class="setting" data-owner-only>
       <h3>Link untuk tim</h3>
       <p>Bagikan link ini. Tim bisa melihat seluruh katalog, termasuk HPP dan keuntungan, tetapi tidak bisa mengubah apa pun.</p>
@@ -2011,6 +2022,7 @@
   };
 
   var CHUNK = 80;
+  var WALL = { items: [], shown: 0, io: null };
 
   var el = {};
   ['app', 'gate', 'gateLoading', 'gateUnlock', 'gateSetup', 'gateInvalid', 'gateError',
@@ -2027,7 +2039,7 @@
     'fNama', 'fUkuran', 'fHpp', 'fJual', 'fUntung', 'fMargin', 'fSumber', 'fCatatan',
     'formError', 'deleteBtn', 'saveBtn',
     'settings', 'teamUrl', 'copyTeam', 'rotateTeam', 'pinCurrent', 'pinNew',
-    'changePinBtn', 'pinError', 'sheetLink', 'temaList',
+    'changePinBtn', 'pinError', 'sheetLink',
     'confirm', 'confirmTitle', 'confirmText', 'confirmCancel', 'confirmOk',
     'mediaView', 'mediaTitle', 'mediaProduct', 'mediaStage', 'mediaList',
     'mediaNote', 'mediaOpen', 'mediaShare',
@@ -2199,7 +2211,7 @@
     el.gate.hidden = true;
 
     el.addBtn.hidden = !owner;
-    el.menuSettings.hidden = false;
+    el.menuSettings.hidden = !owner;
     el.menuSheet.hidden = !owner;
     el.menuSep.hidden = !owner;
     el.menuLock.hidden = !owner;
@@ -2207,8 +2219,8 @@
     el.ownerRole.textContent = owner ? 'Owner' : 'Tim';
     el.menuTitle.textContent = owner ? 'Owner' : 'Tim';
     el.menuSub.textContent = owner ? 'Akses penuh' : 'Hanya lihat';
-    el.menuSettings.textContent = owner ? 'Pengaturan & link tim' : 'Pengaturan & tema';
-    document.getElementById('settingsTitle').textContent = owner ? 'Pengaturan & akses tim' : 'Pengaturan & tema';
+    el.menuSettings.textContent = 'Pengaturan & link tim';
+    document.getElementById('settingsTitle').textContent = 'Pengaturan & akses tim';
 
     document.querySelectorAll('[data-owner-only]').forEach(function (n) {
       n.hidden = !owner;
@@ -2415,15 +2427,10 @@
     updateBar();
     updateSortHeaders();
 
-    if (S.tema === 'v1') {
-      el.card.hidden = true;
-      el.wall.hidden = false;
-      renderWall();
-      return;
-    }
-
-    el.card.hidden = false;
-    el.wall.hidden = true;
+    el.card.hidden = true;
+    el.wall.hidden = false;
+    renderWall();
+    return;
 
     if (!S.list.length) {
       var filtered = !!S.q.trim() || S.source !== 'all';
@@ -2462,58 +2469,13 @@
   }
 
   /* =====================================================================
-     Tema — versi 0 (tabel) & versi 1 (Dinding Judul)
+     Tampilan — Dinding Judul (satu-satunya tampilan)
      ===================================================================== */
 
-  var TEMA_KEY = 'katalog.tema.v1';
-
-  var TEMAS = [
-    {
-      id: 'v0',
-      nama: 'Tabel',
-      tag: 'versi 0',
-      ket: 'Delapan kolom rapi dalam satu layar. Semua harga sejajar, enak dibandingkan.'
-    },
-    {
-      id: 'v1',
-      nama: 'Dinding Judul',
-      tag: 'versi 1',
-      ket: 'Kartu per model, disusun jadi rak. Lebih ringan dipandang, harga tetap terbaca.'
-    }
-  ];
-
-  function readTema() {
-    try {
-      var t = localStorage.getItem(TEMA_KEY);
-      if (t === 'v1' || t === 'v0') return t;
-    } catch (err) {}
-    return 'v0';
-  }
-
-  function saveTema(id) {
-    try { localStorage.setItem(TEMA_KEY, id); } catch (err) {}
-  }
-
-  function applyTema(id, rerender) {
-    S.tema = id === 'v1' ? 'v1' : 'v0';
-    document.documentElement.setAttribute('data-tema', S.tema);
-    renderTemaList();
-    if (rerender !== false) render();
-  }
-
-  function renderTemaList() {
-    if (!el.temaList) return;
-    var html = '';
-    TEMAS.forEach(function (t) {
-      var on = t.id === S.tema;
-      html += '<button type="button" class="tema-card" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-tema-pick="' + t.id + '">' +
-        '<span class="tema-swatch ' + t.id + '" aria-hidden="true"><i></i><i></i><i></i></span>' +
-        '<span class="tema-text"><b>' + esc(t.nama) + '<span class="tema-tag">' + esc(t.tag) + '</span></b>' +
-        '<span>' + esc(t.ket) + '</span></span>' +
-        '<span class="tema-check" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
-        '</button>';
-    });
-    el.temaList.innerHTML = html;
+  /* Tabel versi 0 dimatikan: aplikasi selalu memakai Dinding Judul. */
+  function applyTema() {
+    S.tema = 'v1';
+    document.documentElement.setAttribute('data-tema', 'v1');
   }
 
   /* Rantai ukuran utuh: "120x10x200", "160 × 200 × 20", "180x8".
@@ -2611,6 +2573,16 @@
       '<span class="hpp-inline">· HPP ' + rp(p.hpp) + '</span></span>' +
       '<span class="price">' + rp(p.jual) + '</span>' +
       '<span class="delta' + cls + '">' + esc(delta) + '</span>' +
+      ((med.length || p.catatan)
+        ? '<span class="tile-acts">' +
+          (med.length
+            ? '<button type="button" class="tile-act" data-wall-media="' + esc(p.id) + '" aria-label="Lihat media ' + esc(p.nama) + '">' + THUMB_ICON + '<span>' + med.length + '</span></button>'
+            : '') +
+          (p.catatan
+            ? '<button type="button" class="tile-act" data-wall-note="' + esc(p.id) + '" aria-label="Lihat catatan ' + esc(p.nama) + '">' + NOTE_ICON + '<span>Catatan</span></button>'
+            : '') +
+          '</span>'
+        : '') +
       '</span></div>';
   }
 
@@ -2810,18 +2782,38 @@
       return;
     }
 
-    /* Urut: lebar terbesar dulu, lalu tebal, lalu nama. */
+    /* Urutan kartu selalu abjad nama. Tab lebar hanya menyaring,
+       tidak mengubah urutan. */
     var items = shown.slice().sort(function (a, b) {
-      var sa = sizeOf(a), sb = sizeOf(b);
-      return ((sb ? sb.w : -1) - (sa ? sa.w : -1)) ||
-        ((sb ? sb.h : 0) - (sa ? sa.h : 0)) ||
-        String(a.nama).localeCompare(String(b.nama), 'id', { numeric: true });
+      return String(modelOf(a)).localeCompare(String(modelOf(b)), 'id', { numeric: true, sensitivity: 'base' }) ||
+        String(a.nama).localeCompare(String(b.nama), 'id', { numeric: true, sensitivity: 'base' });
     });
 
-    var html = '<div class="wall-grid">';
-    items.forEach(function (p) { html += wallTile(p); });
-    html += '</div>';
-    el.wallBody.innerHTML = html;
+    WALL.items = items;
+    WALL.shown = 0;
+    el.wallBody.innerHTML = '<div class="wall-grid" id="wallGrid"></div>';
+    wallAppend();
+  }
+
+  /* Dinding juga merender bertahap supaya 1000 produk tetap ringan. */
+  function wallAppend() {
+    var grid = document.getElementById('wallGrid');
+    if (!grid) return;
+    var end = Math.min(WALL.items.length, WALL.shown + CHUNK);
+    var html = '';
+    for (var i = WALL.shown; i < end; i++) html += wallTile(WALL.items[i]);
+    WALL.shown = end;
+    grid.insertAdjacentHTML('beforeend', html);
+    if (WALL.io) { WALL.io.disconnect(); WALL.io = null; }
+    if (WALL.shown < WALL.items.length) {
+      if (!('IntersectionObserver' in window)) return;
+      WALL.io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) { wallAppend(); break; }
+        }
+      }, { rootMargin: '600px' });
+      WALL.io.observe(grid.lastElementChild);
+    }
   }
 
   /* =====================================================================
@@ -3468,7 +3460,6 @@
     el.pinCurrent.value = '';
     el.pinNew.value = '';
     el.pinError.hidden = true;
-    renderTemaList();
     el.settings.showModal();
   }
 
@@ -3520,19 +3511,6 @@
   el.source.addEventListener('change', function () { S.source = el.source.value; render(); });
   el.reset.addEventListener('click', resetFilters);
 
-  /* Tema: pemilihan di Settings */
-  if (el.temaList) {
-    el.temaList.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-tema-pick]');
-      if (!b) return;
-      var id = b.getAttribute('data-tema-pick');
-      if (id === S.tema) return;
-      saveTema(id);
-      applyTema(id);
-      toast('Tema: ' + (id === 'v1' ? 'Dinding Judul' : 'Tabel'));
-    });
-  }
-
   /* Dinding Judul: tab lebar & klik kartu */
   el.wallReset.addEventListener('click', resetFilters);
   el.wallTabs.addEventListener('click', function (e) {
@@ -3545,6 +3523,16 @@
   el.wallBody.addEventListener('click', function (e) {
     var reset = e.target.closest('[data-wall-reset]');
     if (reset) { resetFilters(); return; }
+    var media = e.target.closest('[data-wall-media]');
+    if (media) {
+      openMediaView(findProduct(media.getAttribute('data-wall-media')), 0);
+      return;
+    }
+    var note = e.target.closest('[data-wall-note]');
+    if (note) {
+      openNote(findProduct(note.getAttribute('data-wall-note')));
+      return;
+    }
     var tile = e.target.closest('[data-wall]');
     if (!tile) return;
     var p = findProduct(tile.getAttribute('data-wall'));
@@ -3828,6 +3816,8 @@
     S.adminToken = '';
     S.products = [];
     el.rows.innerHTML = '';
+    el.wallBody.innerHTML = '';
+    el.wallTitle.textContent = 'Terkunci';
     el.count.textContent = 'Terkunci';
     // Jangan boot(): bootstrap akan memakai token tim yang mungkin tersimpan
     // di browser ini dan diam-diam membuka katalog sebagai viewer.
@@ -4056,9 +4046,7 @@
   el.kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
 
   /* Tema tersimpan dipakai sebelum render pertama. */
-  S.tema = readTema();
-  document.documentElement.setAttribute('data-tema', S.tema);
-  renderTemaList();
+  applyTema();
 
   captureViewToken().then(boot);
 })();
